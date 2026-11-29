@@ -52,7 +52,7 @@ const shopsPagePath = `${homePath}shops/`
 const paintPagePath = `${homePath}paint/`
 const magazinePagePath = `${homePath}offroad-bike-magazine/`
 const issue02ProductPagePath = `${homePath}magazine/issue-02/`
-const issue01DelayNoticePath = `${homePath}news/issue-01-release-delay/`
+const homeNewsPath = `${homePath}#news`
 const signupPagePath = `${homePath}account/signup/`
 const libraryPagePath = `${homePath}library/`
 const contactFormUrl = `${homePath}contact/`
@@ -332,20 +332,20 @@ function Issue02Announcement() {
   )
 }
 
-function Manifesto() {
+function HomeNews() {
+  const sectionRef = useRef(null)
+
+  useEffect(() => {
+    if (window.location.hash === '#news') {
+      sectionRef.current?.scrollIntoView({ behavior: 'instant' })
+    }
+  }, [])
+
   return (
-    <section className="manifesto section" id="about">
-      <div className="section-label reveal"><span>01</span><span>OUR LINE</span></div>
-      <div className="manifesto__grid">
-        <h2 className="reveal">走ることから生まれた発見を、<br />次の旅へつながる記録に。</h2>
-        <div className="manifesto__copy reveal">
-          <p>
-            マシンの個性、選んだ道具、どこへ向かい、どこで引き返したか。
-            DUST LINEはオフロードバイクとアドベンチャーバイクの実走、車両製作、
-            カスタム、溶接・塗装から生まれた情報を、写真と文章で丁寧に編みます。
-          </p>
-          <p className="manifesto__en">RIDE FAR. PACK LIGHT. STAY CURIOUS.</p>
-        </div>
+    <section className="home-news" id="news" aria-labelledby="home-news-title" ref={sectionRef}>
+      <div className="home-news__inner">
+        <h2 id="home-news-title" className="home-news__title">NEWS</h2>
+        <UnderGuardTeaser assetPath={assetPath} articlePath={underGuardArticlePath} />
       </div>
     </section>
   )
@@ -1239,7 +1239,7 @@ function Footer({ currentPage = null }) {
         <a href={magazinePagePath} aria-current={currentPage === 'magazine' ? 'page' : undefined}>Magazine</a>
         <a href={shopsPagePath} aria-current={currentPage === 'shops' ? 'page' : undefined}>ショップ紹介</a>
         <a href={issue02ProductPagePath} aria-current={currentPage === 'issue-02-product' ? 'page' : undefined}>第2号 商品情報</a>
-        <a href={issue01DelayNoticePath} aria-current={currentPage === 'issue-01-delay' ? 'page' : undefined}>News</a>
+        <a href={homeNewsPath}>NEWS</a>
         <a href={libraryPagePath} aria-current={currentPage === 'member' ? 'page' : undefined}>Library</a>
         <a href={goodsPagePath} aria-current={currentPage === 'goods' ? 'page' : undefined}>Goods</a>
         <a href={suzuriShopUrl} target="_blank" rel="noreferrer">Shop</a>
@@ -1520,8 +1520,7 @@ function App() {
       <main id="main" className="home-page">
         <Hero />
         <Issue02Announcement />
-        <UnderGuardTeaser assetPath={assetPath} articlePath={underGuardArticlePath} />
-        <Manifesto />
+        <HomeNews />
         <FeaturedStory />
         <StoryGrid />
         <PaintServiceBanner />

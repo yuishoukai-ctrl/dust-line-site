@@ -35,19 +35,16 @@
 .under-guard-article__button { min-height: 48px; background: #a74123; color: #fffaf0; font-size: .9rem; }
 .under-guard-article__button:hover { background: #89351e; }
 .under-guard-article__text-link { text-decoration: underline; text-underline-offset: 4px; font-weight: 700; }
-.under-guard-teaser { background: var(--paper); color: var(--ink); padding: clamp(25px, 5vw, 58px) clamp(20px, 7vw, 80px); }
 .under-guard-teaser__link {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(22px, 5vw, 58px);
-  max-width: 1150px;
-  margin-inline: auto;
   padding-block: 24px;
   border-block: 1px solid #b8ae9a;
 }
 .under-guard-teaser img { aspect-ratio: 16 / 8; object-fit: cover; object-position: 50% 64%; }
-.under-guard-teaser h2 { margin: 0; font-size: clamp(1.25rem, 2.8vw, 2.1rem); line-height: 1.35; }
+.under-guard-teaser h3 { margin: 0; font-size: clamp(1.25rem, 2.8vw, 2.1rem); line-height: 1.35; }
 .under-guard-teaser__copy > p:not(.under-guard-article__brand) { margin: 12px 0 16px; }
 @media (max-width: 760px) {
   .under-guard-article__hero-inner, .under-guard-teaser__link { grid-template-columns: 1fr; }
