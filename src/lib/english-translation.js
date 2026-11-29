@@ -1,6 +1,7 @@
 import { guardFactoryProducts } from '../guard-factory-products.js'
 import { gearGuides } from '../gear-guides.js'
 import { issue01Digests } from '../issue01-digests.js'
+import { underGuardLaunch } from '../djebel-under-guard.js'
 
 export const officialSiteOrigin = 'https://dustline.jp'
 
@@ -18,6 +19,7 @@ const pageAliases = {
   ...Object.fromEntries(guardFactoryProducts.map(({ slug }) => [slug, `/parts/guard-factory/${slug}/`])),
 }
 const articleAliases = {
+  [underGuardLaunch.slug]: underGuardLaunch.path,
   ...Object.fromEntries(['michinoku-adventure-rally', 'hokkaido-1190', 'ktm-990-adv-s', 'world-trip', 'machine-file-001']
     .map((slug) => [slug, `/articles/${slug}/`])),
   ...Object.fromEntries([...gearGuides, ...issue01Digests].map(({ slug, path }) => [slug, path])),

@@ -1,9 +1,12 @@
 import { useRef, useState } from 'react'
+import { underGuardLaunch } from './djebel-under-guard'
 import { contactEndpoint, contactLimits, contactRecipient, contactTopics, isContactTopic } from './lib/contact'
 import './contact.css'
 
 export default function ContactPage({ privacyPath }) {
-  const requestedTopic = new URLSearchParams(window.location.search).get('topic')
+  const params = new URLSearchParams(window.location.search)
+  const requestedTopic = params.get('topic')
+  const underGuardInquiry = requestedTopic === 'parts' && params.get('product') === underGuardLaunch.slug
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
   const submitting = useRef(false)
@@ -47,7 +50,9 @@ export default function ContactPage({ privacyPath }) {
       <div className="contact-page__inner">
         <header className="contact-page__header">
           <h1>お問い合わせ</h1>
-          <p>雑誌の購入・閲覧、広告やパーツについてご相談いただけます。</p>
+          <p>{underGuardInquiry
+            ? 'ジェベル250用アンダーガードの予約・適合についてご相談いただけます。'
+            : '雑誌の購入・閲覧、広告やパーツについてご相談いただけます。'}</p>
         </header>
         {status === 'sent' ? (
           <div className="contact-page__receipt" role="status">
@@ -73,7 +78,13 @@ export default function ContactPage({ privacyPath }) {
             </label>
             <label>
               <span>お問い合わせ内容</span>
-              <textarea name="message" rows={7} maxLength={contactLimits.message} required />
+              <textarea
+                name="message"
+                rows={7}
+                maxLength={contactLimits.message}
+                defaultValue={underGuardInquiry ? 'ジェベル250用アンダーガードの予約相談\n車両の型式：\n希望数量：' : undefined}
+                required
+              />
             </label>
             <div hidden aria-hidden="true">
               <label>ウェブサイト<input name="website" tabIndex={-1} autoComplete="off" /></label>

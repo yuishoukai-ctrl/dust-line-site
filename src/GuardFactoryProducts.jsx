@@ -145,6 +145,9 @@ export default function GuardFactoryProductPage({ slug, assetPath, basePath, con
             {canReservePart(product) && <a className="gf-button" href="#gf-reservation">無料で仮予約する <span aria-hidden="true">↓</span></a>}
             <a className={hasAmazonOffers ? 'gf-text-link' : 'gf-button'} href={contactUrl}>{isOutdoor ? '購入について問い合わせる' : '適合・販売について問い合わせる'} <span aria-hidden="true">→</span></a>
             <a className="gf-text-link" href="#gf-specifications">{product.compactDetails ? '製品情報を見る' : product.development ? '開発情報と確認事項を見る' : '仕様と取付条件を確認する'} <span aria-hidden="true">↓</span></a>
+            {product.launchArticlePath && (
+              <a className="gf-text-link" href={`${basePath}${product.launchArticlePath.slice(1)}`}>実走テストと予約案内を読む <span aria-hidden="true">→</span></a>
+            )}
             {product.service && <a className="gf-text-link" href="#gf-fabrication-service">溶接・塗装まで依頼する <span aria-hidden="true">↓</span></a>}
           </div>
         </section>

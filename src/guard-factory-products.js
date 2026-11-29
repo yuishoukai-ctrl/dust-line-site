@@ -1,3 +1,5 @@
+import { underGuardLaunch } from './djebel-under-guard.js'
+
 // Facts: supplied Djebel250 manuscript and 商品台帳_v08.json (2026-09-30).
 // F 450 GS: master/radiator real photos (2026-10-13); indicator/hose real photos and user-confirmed prices (2026-10-21).
 // CAD-derived dimensions and weights must be labeled as design/calculated values; supplier quotes are not retail prices.
@@ -185,25 +187,28 @@ export const guardFactoryProducts = [
   },
   {
     ...djebelDetails,
-    slug: 'djebel250-under-guard',
+    slug: underGuardLaunch.slug,
     name: 'ジェベル250用 アンダーガード',
     shortName: 'アンダーガード',
     headingParts: ['アンダーガード'],
     category: 'UNDERBODY GUARD',
-    priceLabel: '14,800円',
+    priceLabel: underGuardLaunch.price,
     priceNote: '税込',
     material: 'アルミ・6mm',
     finish: 'パウダーコート塗装／半艶黒',
     summary: 'ジェベル250用のアンダーガード。アルミ6mmを使用し、半艶黒のパウダーコート塗装で仕上げます。',
-    description: 'ジェベル250用アンダーガードの商品案内です。価格は14,800円（税込）。材質・板厚はアルミ6mm、仕上げは半艶黒のパウダーコート塗装です。販売開始日と詳細な取付条件は確認後にご案内します。',
-    fitment: 'ジェベル250向け',
-    fitmentNote: '適合型式・年式は確認中です。ジェベル250XC・DR250への適合も未確認です。',
+    description: underGuardLaunch.description,
+    fitment: underGuardLaunch.model,
+    fitmentNote: '取付部や周辺部品を変更している場合は、その内容をお知らせください。',
+    statusLabel: '販売予約受付中',
+    salesNote: '予約のご相談はお問い合わせフォームへ。取付条件やお届け時期は返信でご案内します。',
+    launchArticlePath: underGuardLaunch.path,
     configuration: '販売時の構成は確認中',
     included: '確認中。取付部品・付属品は確定後にご案内します。',
-    installation: '取付方法、必要部品、加工の要否、締付条件は確認中です。販売開始前にご案内します。',
+    installation: '詳しい取付条件と必要部品はお問い合わせください。',
     portraitPhoto: true,
-    galleryNote: '写真は装着例です。車両・周辺部品は付属しません。適合型式・年式・取付条件は確認中です。',
-    verificationNote: '適合型式・年式、取付条件、強度・耐久性の確認状況は、詳細が確定後にご案内します。',
+    galleryNote: 'ジェベル250（SJ45A）への装着例です。車両・周辺部品は付属しません。',
+    verificationNote: '実車での走行テストの様子は記事でご覧いただけます。',
     photos: [
       { name: 'djebel250-under-installed', width: 1108, height: 1477, alt: 'ジェベル250のエンジン下部と前面を覆うアンダーガードの装着写真', caption: 'アンダーガードの装着例。車両・周辺部品は付属しません。' },
     ],

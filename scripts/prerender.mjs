@@ -10,6 +10,7 @@ import { guardFactoryProducts, guardFactoryProductPath, guardFactoryPhotoPath } 
 import { motorradShizuoka, shopPhotoPath, hotelAz, hotelAzPhotoPath } from '../src/shop-profiles.js'
 import { gearGuides, gearGuideDate } from '../src/gear-guides.js'
 import { issue01Digests, issue01DigestDate } from '../src/issue01-digests.js'
+import { underGuardLaunch } from '../src/djebel-under-guard.js'
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const distDir = join(projectRoot, 'dist')
@@ -18,6 +19,18 @@ const publishedDate = '2026-07-17'
 const modifiedDate = '2026-08-06'
 
 const routes = [
+  {
+    path: underGuardLaunch.path,
+    source: `/?article=${underGuardLaunch.slug}`,
+    title: `${underGuardLaunch.title}｜DUST LINE`,
+    description: underGuardLaunch.description,
+    image: `/images/${underGuardLaunch.socialImage}`,
+    imageAlt: 'ジェベル250（SJ45A）用アルミ6mmアンダーガードの販売予約案内',
+    schemaType: 'Article',
+    publishedDate: underGuardLaunch.publishedDate,
+    modifiedDate: underGuardLaunch.publishedDate,
+    expectedText: 'アルミ6mmアンダーガード、販売予約開始',
+  },
   {
     path: '/contact/',
     source: '/?page=contact',
