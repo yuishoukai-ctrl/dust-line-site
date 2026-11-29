@@ -52,7 +52,7 @@ const shopsPagePath = `${homePath}shops/`
 const paintPagePath = `${homePath}paint/`
 const magazinePagePath = `${homePath}offroad-bike-magazine/`
 const issue02ProductPagePath = `${homePath}magazine/issue-02/`
-const issue01DelayNoticePath = `${homePath}news/issue-01-release-delay/`
+const homeNewsPath = `${homePath}#news`
 const signupPagePath = `${homePath}account/signup/`
 const libraryPagePath = `${homePath}library/`
 const contactFormUrl = `${homePath}contact/`
@@ -64,6 +64,7 @@ const magazineContactUrl = `${contactFormUrl}?topic=magazine`
 const paintFormUrl = 'https://forms.gle/GxxkzYxkqjCHdfm46'
 const suzuriShopUrl = 'https://suzuri.jp/dustline'
 const officialXUrl = 'https://x.com/DUSTLINE_ADV'
+const officialInstagramUrl = 'https://www.instagram.com/dustlineadv/'
 const supportEmail = contactRecipient
 
 const stories = [
@@ -332,19 +333,33 @@ function Issue02Announcement() {
   )
 }
 
-function Manifesto() {
+function HomeNews() {
+  const sectionRef = useRef(null)
+
+  useEffect(() => {
+    if (window.location.hash === '#news') {
+      sectionRef.current?.scrollIntoView({ behavior: 'instant' })
+    }
+  }, [])
+
   return (
-    <section className="manifesto section" id="about">
-      <div className="section-label reveal"><span>01</span><span>OUR LINE</span></div>
-      <div className="manifesto__grid">
-        <h2 className="reveal">走ることから生まれた発見を、<br />次の旅へつながる記録に。</h2>
-        <div className="manifesto__copy reveal">
-          <p>
-            マシンの個性、選んだ道具、どこへ向かい、どこで引き返したか。
-            DUST LINEはオフロードバイクとアドベンチャーバイクの実走、車両製作、
-            カスタム、溶接・塗装から生まれた情報を、写真と文章で丁寧に編みます。
-          </p>
-          <p className="manifesto__en">RIDE FAR. PACK LIGHT. STAY CURIOUS.</p>
+    <section className="home-news" id="news" aria-labelledby="home-news-title" ref={sectionRef}>
+      <div className="home-news__inner">
+        <h2 id="home-news-title" className="home-news__title">NEWS</h2>
+        <UnderGuardTeaser assetPath={assetPath} articlePath={underGuardArticlePath} />
+        <div className="home-news__briefs">
+          <article className="home-news__brief">
+            <h3>DUST LINE公式Instagramを開設しました</h3>
+            <p>誌面の予告や、Web記事で紹介した旅とバイクの写真、新製品の情報をお届けします。</p>
+            <a className="text-link" href={officialInstagramUrl} target="_blank" rel="noreferrer">
+              Instagram @dustlineadv <ArrowIcon />
+            </a>
+          </article>
+          <article className="home-news__brief">
+            <h3>DUST LINE第2号は<time dateTime={issue02Announcement.releaseDate}>{issue02Announcement.releaseDateLabel}</time>発売</h3>
+            <p>特集「ユーラシア大陸横断。」を掲載。電子版は{issue02Announcement.priceLabel}（税込）です。</p>
+            <a className="text-link" href={issue02ProductPagePath}>第2号の詳細を見る <ArrowIcon /></a>
+          </article>
         </div>
       </div>
     </section>
@@ -1239,7 +1254,7 @@ function Footer({ currentPage = null }) {
         <a href={magazinePagePath} aria-current={currentPage === 'magazine' ? 'page' : undefined}>Magazine</a>
         <a href={shopsPagePath} aria-current={currentPage === 'shops' ? 'page' : undefined}>ショップ紹介</a>
         <a href={issue02ProductPagePath} aria-current={currentPage === 'issue-02-product' ? 'page' : undefined}>第2号 商品情報</a>
-        <a href={issue01DelayNoticePath} aria-current={currentPage === 'issue-01-delay' ? 'page' : undefined}>News</a>
+        <a href={homeNewsPath}>NEWS</a>
         <a href={libraryPagePath} aria-current={currentPage === 'member' ? 'page' : undefined}>Library</a>
         <a href={goodsPagePath} aria-current={currentPage === 'goods' ? 'page' : undefined}>Goods</a>
         <a href={suzuriShopUrl} target="_blank" rel="noreferrer">Shop</a>
@@ -1520,8 +1535,7 @@ function App() {
       <main id="main" className="home-page">
         <Hero />
         <Issue02Announcement />
-        <UnderGuardTeaser assetPath={assetPath} articlePath={underGuardArticlePath} />
-        <Manifesto />
+        <HomeNews />
         <FeaturedStory />
         <StoryGrid />
         <PaintServiceBanner />

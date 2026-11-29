@@ -182,12 +182,23 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .issue-announcement__cover img { width: min(100%, 232px); }
 }
 
-.manifesto { color: var(--ink); background: var(--paper); }
-.manifesto__grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, .8fr); gap: clamp(50px, 10vw, 150px); align-items: end; max-width: 1360px; margin: 0 auto; }
-.manifesto__grid > * { min-width: 0; }
-.manifesto h2 { margin: 0; overflow-wrap: anywhere; font: 900 clamp(2.2rem, 4.7vw, 5.1rem)/1.06 var(--display); letter-spacing: -.058em; }
-.manifesto__copy p { margin: 0; overflow-wrap: anywhere; font-size: .94rem; line-height: 2.05; color: rgba(21,23,25,.66); }
-.manifesto__copy .manifesto__en { margin-top: 28px; padding-top: 22px; border-top: 1px solid rgba(21,23,25,.2); font: 800 .67rem/1.4 var(--display); letter-spacing: .17em; color: var(--ink); }
+.home-news {
+  scroll-margin-top: 76px;
+  padding: clamp(32px, 5vw, 64px) clamp(20px, 7vw, 80px);
+  color: var(--ink);
+  background: var(--paper);
+}
+.home-news__inner { max-width: 1150px; margin-inline: auto; }
+.home-news__title { margin: 0 0 18px; font: 800 1.5rem/1.2 var(--display); letter-spacing: .1em; }
+.home-news__briefs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 4vw, 56px); }
+.home-news__brief { padding: 22px 0 18px; border-bottom: 1px solid #b8ae9a; }
+.home-news__brief h3 { margin: 0; font-size: 1.2rem; line-height: 1.5; }
+.home-news__brief p { margin: 8px 0 4px; font-size: .9rem; line-height: 1.7; }
+.home-news__brief .text-link { border-color: #b8ae9a; font-size: .8rem; letter-spacing: .02em; }
+
+@media (max-width: 760px) {
+  .home-news__briefs { grid-template-columns: 1fr; gap: 0; }
+}
 .editorial-team { display: grid; grid-template-columns: minmax(190px, .58fr) minmax(0, 1.42fr); gap: clamp(44px, 9vw, 138px); max-width: 1360px; margin: clamp(76px, 10vw, 140px) auto 0; padding-top: clamp(30px, 4vw, 52px); border-top: 1px solid rgba(21,23,25,.25); }
 .editorial-team--page { margin-top: 0; padding-top: 0; border-top: 0; }
 .editorial-team__heading p { margin: 0 0 14px; font: 800 .62rem/1 var(--display); letter-spacing: .22em; color: var(--accent); }
@@ -474,12 +485,10 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .goods-page__hero::after { top: 66px; }
   .advertise-hero::after { top: 66px; }
   .hero__content { width: auto; margin-left: clamp(34px, 8vw, 70px); }
-  .manifesto__grid { grid-template-columns: 1fr; }
   .paint-service-banner__inner { grid-template-columns: 1fr; gap: 22px; }
   .paint-service-banner__copy { max-width: 650px; }
   .paint-service-banner__visual { min-height: 390px; }
   .paint-service-banner__visual img { width: min(108%, 720px); }
-  .manifesto__grid { gap: 46px; }
   .editorial-team { grid-template-columns: minmax(170px, .5fr) minmax(0, 1.5fr); gap: 54px; }
   .company-profile { grid-template-columns: minmax(170px, .5fr) minmax(0, 1.5fr); gap: 54px; }
   .goods-page__intro { grid-template-columns: minmax(170px, .5fr) minmax(0, 1.5fr); gap: 54px; }
@@ -504,8 +513,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .hero__index, .scroll-cue { display: none; }
   .section { padding: 82px 20px; }
   .section-label { margin-bottom: 42px; }
-  .manifesto h2 { max-width: 100%; font-size: clamp(2rem, 10.5vw, 2.85rem); letter-spacing: -.045em; word-break: break-all; }
-  .manifesto h2 br { display: none; }
   .editorial-team { grid-template-columns: 1fr; gap: 30px; margin-top: 68px; padding-top: 30px; }
   .editorial-team--page { margin-top: 0; padding-top: 0; border-top: 0; }
   .editorial-profile__header { display: block; }
@@ -580,14 +587,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .issue__copy h2 { font-size: 4.2rem; }
   .email-field { grid-template-columns: 1fr; }
   .email-field button { justify-content: space-between; padding: 14px 2px; border-top: 1px solid rgba(21,23,25,.18); }
-}
-
-.home-page .manifesto { padding-block: 96px; }
-.home-page .manifesto .section-label { margin-bottom: 44px; }
-@media (max-width: 700px) {
-  .home-page .manifesto { padding-block: 64px; }
-  .home-page .manifesto h2 { font-size: 2rem; line-height: 1.35; word-break: normal; }
-  .home-page .manifesto__grid { gap: 28px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

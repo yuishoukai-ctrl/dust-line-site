@@ -19,17 +19,17 @@ function ArticlePhoto({ assetPath, file, alt, caption, portrait = false }) {
 
 export function UnderGuardTeaser({ assetPath, articlePath }) {
   return (
-    <section className="under-guard-teaser" aria-labelledby="under-guard-teaser-title">
+    <article className="under-guard-teaser">
       <a href={articlePath} className="under-guard-teaser__link">
         <img src={assetPath(underGuardLaunch.photo)} width="1600" height="1200" alt="" loading="lazy" decoding="async" />
         <div className="under-guard-teaser__copy">
           <p className="under-guard-article__brand">GUARD FACTORY</p>
-          <h2 id="under-guard-teaser-title">ジェベル250用 アンダーガード</h2>
+          <h3>ジェベル250用 アンダーガード</h3>
           <p>アルミ6mm。販売予約を受け付けています。</p>
           <span className="under-guard-article__text-link">実走テストと予約案内を見る <span aria-hidden="true">→</span></span>
         </div>
       </a>
-    </section>
+    </article>
   )
 }
 
