@@ -7,6 +7,8 @@ import MachineFileArticle from './MachineFileArticle'
 import PaintPricePage from './PaintPricePage'
 import PartsPage from './PartsPage'
 import GuardFactoryProductPage from './GuardFactoryProducts'
+import DjebelUnderGuardArticle, { UnderGuardTeaser } from './DjebelUnderGuardArticle'
+import { underGuardLaunch } from './djebel-under-guard'
 import { guardFactoryProducts, guardFactoryProductPath } from './guard-factory-products'
 import WorldTripArticle from './WorldTripArticle'
 import CategoryPage from './CategoryPages'
@@ -56,6 +58,8 @@ const libraryPagePath = `${homePath}library/`
 const contactFormUrl = `${homePath}contact/`
 const advertiseContactUrl = `${contactFormUrl}?topic=advertising`
 const partsContactUrl = `${contactFormUrl}?topic=parts`
+const underGuardContactUrl = `${partsContactUrl}&product=${underGuardLaunch.slug}`
+const underGuardArticlePath = `${homePath}${underGuardLaunch.path.slice(1)}`
 const magazineContactUrl = `${contactFormUrl}?topic=magazine`
 const paintFormUrl = 'https://forms.gle/GxxkzYxkqjCHdfm46'
 const suzuriShopUrl = 'https://suzuri.jp/dustline'
@@ -1304,6 +1308,7 @@ function App() {
     </>
   )
   const routeArticle = {
+    [underGuardArticlePath]: underGuardLaunch.slug,
     '/articles/michinoku-adventure-rally/': 'michinoku-adventure-rally',
     '/articles/hokkaido-1190/': 'hokkaido-1190',
     '/articles/ktm-990-adv-s/': 'ktm-990-adv-s',
@@ -1311,6 +1316,18 @@ function App() {
     '/articles/machine-file-001/': 'machine-file-001',
   }[pathname]
   const article = routeArticle || new URLSearchParams(window.location.search).get('article')
+  if (article === underGuardLaunch.slug) return (
+    <>
+      <a className="skip-link" href="#main">本文へ移動</a>
+      <Header currentPage="parts" />
+      <DjebelUnderGuardArticle
+        assetPath={assetPath}
+        contactUrl={underGuardContactUrl}
+        productPath={guardFactoryProductPath(underGuardLaunch.slug, homePath)}
+      />
+      <Footer currentPage="parts" />
+    </>
+  )
   if (article === 'michinoku-adventure-rally') return (
     <>
       <a className="skip-link" href="#main">本文へ移動</a>
@@ -1333,7 +1350,12 @@ function App() {
       <>
         <a className="skip-link" href="#main">本文へ移動</a>
         <Header currentPage="parts" />
-        <GuardFactoryProductPage slug={productSlug} assetPath={assetPath} basePath={homePath} contactUrl={partsContactUrl} />
+        <GuardFactoryProductPage
+          slug={productSlug}
+          assetPath={assetPath}
+          basePath={homePath}
+          contactUrl={productSlug === underGuardLaunch.slug ? underGuardContactUrl : partsContactUrl}
+        />
         <Footer currentPage="parts" />
       </>
     )
@@ -1498,6 +1520,7 @@ function App() {
       <main id="main" className="home-page">
         <Hero />
         <Issue02Announcement />
+        <UnderGuardTeaser assetPath={assetPath} articlePath={underGuardArticlePath} />
         <Manifesto />
         <FeaturedStory />
         <StoryGrid />
