@@ -64,6 +64,7 @@ const magazineContactUrl = `${contactFormUrl}?topic=magazine`
 const paintFormUrl = 'https://forms.gle/GxxkzYxkqjCHdfm46'
 const suzuriShopUrl = 'https://suzuri.jp/dustline'
 const officialXUrl = 'https://x.com/DUSTLINE_ADV'
+const officialInstagramUrl = 'https://www.instagram.com/dustlineadv/'
 const supportEmail = contactRecipient
 
 const stories = [
@@ -346,6 +347,20 @@ function HomeNews() {
       <div className="home-news__inner">
         <h2 id="home-news-title" className="home-news__title">NEWS</h2>
         <UnderGuardTeaser assetPath={assetPath} articlePath={underGuardArticlePath} />
+        <div className="home-news__briefs">
+          <article className="home-news__brief">
+            <h3>DUST LINE公式Instagramを開設しました</h3>
+            <p>誌面の予告や、Web記事で紹介した旅とバイクの写真、新製品の情報をお届けします。</p>
+            <a className="text-link" href={officialInstagramUrl} target="_blank" rel="noreferrer">
+              Instagram @dustlineadv <ArrowIcon />
+            </a>
+          </article>
+          <article className="home-news__brief">
+            <h3>DUST LINE第2号は<time dateTime={issue02Announcement.releaseDate}>{issue02Announcement.releaseDateLabel}</time>発売</h3>
+            <p>特集「ユーラシア大陸横断。」を掲載。電子版は{issue02Announcement.priceLabel}（税込）です。</p>
+            <a className="text-link" href={issue02ProductPagePath}>第2号の詳細を見る <ArrowIcon /></a>
+          </article>
+        </div>
       </div>
     </section>
   )
