@@ -187,7 +187,7 @@ const routes = [
     path: guardFactoryProductPath(product.slug),
     source: `/?page=${product.slug}`,
     title: `${product.name}｜Guard Factory｜DUST LINE Parts`,
-    description: product.amazonOffers?.length ? `${product.summary}${product.priceLabel}（${product.priceNote}）。仕上げ別のAmazon購入リンクと仕様・取付条件をご案内します。` : product.collection === 'outdoor' ? `${product.summary}${product.priceLabel}（${product.priceNote}）。${product.salesNote}` : `${product.summary}${product.development ? `${product.imageKind === 'photo' ? '実物写真' : 'CAD開発画像'}を掲載。${product.priceLabel}（${product.priceNote}）。実車適合は確認中。` : '仕様と取付条件をご案内します。'}販売準備中。`,
+    description: product.amazonOffers?.length ? `${product.summary}${product.priceLabel}（${product.priceNote}）。仕上げ別のAmazon購入リンクと仕様・取付条件をご案内します。` : product.collection === 'outdoor' ? `${product.summary}${product.priceLabel}（${product.priceNote}）。${product.salesNote}` : `${product.summary}${product.development ? `${product.photos[0]?.imageLabel ? '開発イメージと試作品写真' : product.imageKind === 'photo' ? '実物写真' : 'CAD開発画像'}を掲載。${product.priceLabel}（${product.priceNote}）。実車適合は確認中。` : '仕様と取付条件をご案内します。'}販売準備中。`,
     image: product.photos.length ? `/images/${guardFactoryPhotoPath(product.photos[0].name, product.photos[0].width || 1280)}` : '/images/parts/guard-factory/guard-factory-logo.webp',
     imageAlt: product.photos[0]?.alt || 'Guard Factoryのブランドロゴ',
     schemaType: 'WebPage',

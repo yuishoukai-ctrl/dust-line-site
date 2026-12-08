@@ -54,7 +54,7 @@ export function GuardFactoryLineup({ assetPath, basePath, collection = 'djebel25
     <section className={`gf-lineup${isCad ? ' gf-lineup--cad' : ''}`} id={sectionId} aria-labelledby={compactHeading ? undefined : `${sectionId}-title`} aria-label={compactHeading ? collectionLabel : undefined} tabIndex={-1}>
       {!compactHeading && <header className="gf-lineup__head reveal">
         <div><p className="gf-eyebrow">GUARD FACTORY / {isCad ? 'BMW F 450 GS' : 'DJEBEL 250'}</p><h2 id={`${sectionId}-title`}>{isCad ? <>F 450 GSに、<br />4つのガード。</> : <>ジェベル250に、<br />{products.length}つのガード。</>}</h2></div>
-        <div className="gf-lineup__brand"><GuardFactoryLogo assetPath={assetPath} /><p>{isCad ? <>販売準備中の4商品を、実物写真で紹介。<br />販売予定価格と製品情報を、商品ごとにご案内します。</> : <>ガードファクトリーの製品情報と実画像。<br />仕様・適合条件を、商品ごとにご案内します。</>}</p></div>
+        <div className="gf-lineup__brand"><GuardFactoryLogo assetPath={assetPath} /><p>{isCad ? <>販売準備中の4商品を、写真と開発イメージで紹介。<br />販売予定価格と製品情報を、商品ごとにご案内します。</> : <>ガードファクトリーの製品情報と実画像。<br />仕様・適合条件を、商品ごとにご案内します。</>}</p></div>
       </header>}
       <nav className="gf-lineup__navigation" aria-label={`${collectionLabel}の商品一覧から移動`}>
         <a href="#parts-models">{isOutdoor ? 'カテゴリを選び直す' : '車種を選び直す'} <span aria-hidden="true">↑</span></a>
@@ -65,7 +65,7 @@ export function GuardFactoryLineup({ assetPath, basePath, collection = 'djebel25
           <article className="gf-card reveal" key={product.slug}>
             <a className={`gf-card__photo${product.photoTreatment === 'cutout' ? ' gf-card__photo--cutout' : ''}`} href={guardFactoryProductPath(product.slug, basePath)} aria-label={`${product.name}の詳細を見る`}>
               {product.photos.length ? <ProductPhoto photo={product.photos[0]} assetPath={assetPath} sizes="(max-width: 760px) calc(100vw - 40px), 44vw" /> : <PendingPhoto />}
-              {isCad && <span className="gf-card__cad-label">{product.imageKind === 'photo' ? '実物写真 / 開発中' : 'CAD / 開発イメージ'}</span>}
+              {isCad && <span className="gf-card__cad-label">{product.photos[0]?.imageLabel ?? (product.imageKind === 'photo' ? '実物写真 / 開発中' : 'CAD / 開発イメージ')}</span>}
               <span aria-hidden="true">0{index + 1} / VIEW PRODUCT →</span>
             </a>
             <div className="gf-card__body">
@@ -84,7 +84,7 @@ export function GuardFactoryLineup({ assetPath, basePath, collection = 'djebel25
           </article>
         ))}
       </div>
-      <p className="gf-lineup__note">{hasAmazonOffers ? 'Amazon掲載商品の最新価格・在庫・配送条件は、リンク先でご確認ください。' : isOutdoor ? 'ご購入希望・在庫・発送時期は、お問い合わせください。' : <>{isCad && <>製作した部品の実物写真です。形状・色・販売仕様は変更する場合があります。<br /></>}{isCad ? '販売開始日・在庫と、発送予定の記載がない商品の納期は確認中です。' : '販売開始日・在庫・納期は確認中です。'}購入先は販売開始後にご案内します。</>}</p>
+      <p className="gf-lineup__note">{hasAmazonOffers ? 'Amazon掲載商品の最新価格・在庫・配送条件は、リンク先でご確認ください。' : isOutdoor ? 'ご購入希望・在庫・発送時期は、お問い合わせください。' : <>{isCad && <>開発中の形状・色・販売仕様は変更する場合があります。<br /></>}{isCad ? '販売開始日・在庫と、発送予定の記載がない商品の納期は確認中です。' : '販売開始日・在庫・納期は確認中です。'}購入先は販売開始後にご案内します。</>}</p>
     </section>
   )
 }
@@ -95,13 +95,13 @@ function ProductGallery({ product, assetPath }) {
   const activePhoto = product.photos[activeIndex]
   return (
     <div className={`gf-gallery${product.portraitPhoto ? ' gf-gallery--portrait' : ''}${product.photoTreatment === 'cutout' ? ' gf-gallery--cutout' : ''}`}>
-      {product.development && <p className="gf-gallery__cad-label">{product.imageKind === 'photo' ? '実物写真 / 開発中' : 'CAD / 開発イメージ'} <span>{product.imageRevision}</span></p>}
+      {product.development && <p className="gf-gallery__cad-label">{activePhoto?.imageLabel ?? (product.imageKind === 'photo' ? '実物写真 / 開発中' : 'CAD / 開発イメージ')} <span>{product.imageRevision}</span></p>}
       {activePhoto ? <figure className="gf-gallery__main">
         <ProductPhoto photo={activePhoto} assetPath={assetPath} sizes="(max-width: 900px) calc(100vw - 40px), 53vw" eager onError={() => setImageFailed(true)} onLoad={() => setImageFailed(false)} />
         {imageFailed && <p role="status">画像を読み込めませんでした。{product.photos.length > 1 ? '別の画像を選ぶか、ページを再読み込みしてください。' : 'ページを再読み込みしてください。'}</p>}
         <figcaption id="gf-photo-caption" aria-live="polite">{activePhoto.caption}</figcaption>
       </figure> : <PendingPhoto />}
-      {product.photos.length > 1 && <div className="gf-gallery__thumbs" role="group" aria-label={product.imageKind === 'cad' ? 'CAD画像を選択' : '商品写真を選択'}>
+      {product.photos.length > 1 && <div className="gf-gallery__thumbs" role="group" aria-label={product.imageKind === 'cad' ? 'CAD画像を選択' : '商品画像を選択'}>
         {product.photos.map((photo, index) => (
           <button type="button" key={photo.name} aria-pressed={activeIndex === index} aria-label={`${index + 1}枚目：${photo.caption}`} onClick={() => { setActiveIndex(index); setImageFailed(false) }}>
             {photo.rotationDeg != null ? <ProductPhoto photo={{ ...photo, alt: '' }} assetPath={assetPath} sizes="110px" /> : <img src={assetPath(guardFactoryPhotoPath(photo.name, 640))} width="640" height={Math.round((photo.height || 960) * 640 / (photo.width || 1280))} alt="" decoding="async" />}
