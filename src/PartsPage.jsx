@@ -10,7 +10,7 @@ function PartsArrow() {
 function PartsModelChooser() {
   const models = [
     { collection: 'djebel250', label: 'ジェベル250', english: 'DJEBEL 250', href: '#guard-factory', state: '左右フレーム・リアマスターはAmazonで販売中' },
-    { collection: 'f450gs', label: 'BMW F 450 GS', english: 'BMW F 450 GS', href: '#lineup', state: '実物写真・販売準備中' },
+    { collection: 'f450gs', label: 'BMW F 450 GS', english: 'BMW F 450 GS', href: '#lineup', state: '写真・開発イメージ' },
     { collection: 'fabrication', label: '加工用パーツ', english: 'FABRICATION', href: '#fabrication', state: 'プレートをAmazonで販売中・加工依頼受付' },
     { collection: 'outdoor', label: 'アウトドア用品', english: 'OUTDOOR', href: '#outdoor', state: 'ステンレス焚き火台' },
   ]
@@ -58,7 +58,7 @@ export default function PartsPage({ assetPath, basePath, contactUrl, officialXUr
           <h1 id="parts-title">走るための<br />部品を、<br className="parts-mobile-break" />つくる。</h1>
           <p className="parts-hero__lead">
             旅と整備の現場で感じた「ここに必要」を、形にする。Guard Factoryのジェベル250用ガード4点と、
-            BMW F 450 GS向けガード4点の実物写真、ワイドステップ加工用プレート、ステンレス焚き火台を紹介します。
+            BMW F 450 GS向けガード4点、ワイドステップ加工用プレート、ステンレス焚き火台を紹介します。
           </p>
           <a className="parts-button parts-button--accent" href="#parts-models">車種・用途から選ぶ <PartsArrow /></a>
           <a className="parts-text-link parts-hero__development-link" href="#lineup">BMW F 450 GSの4商品を見る <PartsArrow /></a>
