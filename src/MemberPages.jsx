@@ -653,7 +653,7 @@ function IssueReaderPage({ session, issue }) {
       )}
       {readerUrl && !readerLoading && (
         <>
-          <p className="member-reader__help">この画面でそのまま読めます。「次のページ」でページを送り、「表示倍率」で拡大できます。</p>
+          <p className="member-reader__help">見開きでは、紙の誌面と同じように右から左へ読み進められます。</p>
           <PdfMagazineViewer url={readerUrl} title={`${issue.title} ${editionLabel}`} />
           <details className="member-reader__fallback">
             <summary>PDFファイルで読む場合</summary>

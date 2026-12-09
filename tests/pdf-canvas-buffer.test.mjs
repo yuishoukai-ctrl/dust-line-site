@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { renderBufferedPage } from '../src/lib/pdf-canvas-buffer.js'
+import { renderBufferedPages } from '../src/lib/pdf-canvas-buffer.js'
 
 function deferred() {
   let resolve, reject
@@ -18,8 +18,8 @@ function fixture() {
     render() { return { promise: render.promise } },
     getAnnotations() { annotationRequested.resolve(); return annotations.promise },
   }
-  const start = (viewport = { width: 300, height: 600 }, deviceRatio = 1) => renderBufferedPage({
-    page, viewport, visibleCanvas: visible, deviceRatio,
+  const start = (viewport = { width: 300, height: 600 }, deviceRatio = 1) => renderBufferedPages({
+    layout: { ...viewport, sheets: [{ page, viewport, left: 0 }] }, visibleCanvas: visible, deviceRatio,
     isActive: () => active, onTask: (value) => { task = value },
     beforeCommit: () => { events.push('commit'); assert.equal(visible.pixels, 'old page') },
     createCanvas: () => buffer,
@@ -43,7 +43,7 @@ test('zoom preserves the visible page until both replacement pixels and links ar
   assert.deepEqual(f.events, [])
   const links = [{ subtype: 'Link' }]
   f.annotations.resolve(links)
-  assert.deepEqual(await pending, links)
+  assert.deepEqual(await pending, [links])
   assert.deepEqual(f.events, ['commit', 'copy'])
   assert.equal(f.visible.pixels, 'replacement page')
   assert.equal(f.visible.width, 300)
@@ -100,4 +100,39 @@ test('the temporary high-density zoom canvas stays within four million pixels', 
   assert.ok(f.visible.width * f.visible.height <= 4_000_000)
   assert.deepEqual(f.visible.style, { width: '3000px', height: '4000px' })
   f.freed()
+})
+
+test('a complete spread is committed once after both page tiles render', async () => {
+  const right = deferred(), startedRight = deferred()
+  const copies = []
+  const createCanvas = () => ({
+    width: 0, height: 0, style: {},
+    getContext() { return {
+      fillRect() {},
+      drawImage: (source, x) => copies.push([this, source.width, x]),
+    } },
+  })
+  const visible = createCanvas()
+  const sheet = (number, left) => ({
+    left, viewport: { width: 50.5, height: 70 },
+    page: {
+      render() {
+        if (number === 2) startedRight.resolve()
+        return { promise: number === 2 ? right.promise : Promise.resolve() }
+      },
+      getAnnotations: async () => [number],
+    },
+  })
+  const pending = renderBufferedPages({
+    layout: { width: 101, height: 70, sheets: [sheet(3, 0), sheet(2, 50.5)] },
+    deviceRatio: 1, visibleCanvas: visible, createCanvas,
+    onTask() {}, beforeCommit() {}, isActive: () => true,
+  })
+  await startedRight.promise
+  assert.equal(copies.length, 1)
+  assert.equal(visible.width, 0)
+  right.resolve()
+  assert.deepEqual(await pending, [[3], [2]])
+  assert.deepEqual(copies.map(([, width, x]) => [width, x]), [[50, 0], [51, 50], [101, 0]])
+  assert.equal(copies[2][0], visible)
 })
