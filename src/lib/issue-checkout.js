@@ -26,6 +26,18 @@ export function checkoutDestination(value) {
   catch { return null }
 }
 
+// The public issues policy reveals this row only after the scheduled release commits.
+export async function isIssue02OnSale(client) {
+  const { data, error } = await client.from('issues').select('id,status,price_jpy,currency')
+    .eq('id', 'issue-02').maybeSingle()
+  return !error && data?.id === 'issue-02' && data.status === 'published'
+    && data.price_jpy === 1480 && data.currency === 'JPY'
+}
+
+const japanIssueDate = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
+})
+
 export function paidIssueMetadata(record) {
   if (!record || !/^issue-[a-z0-9-]+$/.test(record.id) || record.status !== 'published'
     || !Number.isInteger(record.price_jpy) || record.price_jpy <= 0 || !Number.isInteger(record.issue_number)) return null
@@ -33,8 +45,8 @@ export function paidIssueMetadata(record) {
   return {
     slug: record.id, issueNumber: `ISSUE ${String(record.issue_number).padStart(2, '0')}`,
     title: record.title, subtitle: record.subtitle ?? '', publicationStatus: 'published',
-    releaseDate: date && !Number.isNaN(date.getTime()) ? date.toISOString().slice(0,10) : '',
-    releaseDateLabel: date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('ja-JP') : '公開中',
+    releaseDate: date && !Number.isNaN(date.getTime()) ? japanIssueDate.format(date) : '',
+    releaseDateLabel: date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' }) : '公開中',
     priceLabel: `${record.price_jpy.toLocaleString('ja-JP')}円（税込）`, accessLabel: '購入した会員アカウントで閲覧',
     statusLabel: '公開中', description: record.subtitle ?? '購入した号は、このアカウントで閲覧できます。',
     readerPath: `/issues/${record.id}/`, coverImage: null,

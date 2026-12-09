@@ -1,7 +1,9 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { trackAnalyticsEvent } from './lib/analytics'
 import './issue-product.css'
-import IssueCheckout from './IssueCheckout'
+import IssueCheckout, { issuePaymentsEnabled } from './IssueCheckout'
+import { supabase } from './lib/supabaseClient'
+import { isIssue02OnSale } from './lib/issue-checkout'
 import { authPath } from './lib/member-navigation'
 import { issue02Announcement } from './member-content'
 
@@ -55,10 +57,39 @@ export default function Issue02ProductPage({
   digitalDeliveryPath = '/digital-delivery/',
   contactUrl = '/contact/?topic=magazine',
 }) {
+  const [saleOpen, setSaleOpen] = useState(false)
+  useEffect(() => {
+    if (!issuePaymentsEnabled || !supabase) return undefined
+    let active = true
+    let pending = false
+    const refresh = async () => {
+      if (!active || pending || document.hidden) return
+      pending = true
+      try {
+        const open = await isIssue02OnSale(supabase)
+        if (active) setSaleOpen(open)
+      } catch {
+        if (active) setSaleOpen(false)
+      } finally {
+        pending = false
+      }
+    }
+    refresh()
+    const timer = window.setInterval(refresh, 30_000)
+    const atRelease = Date.parse('2026-12-25T00:00:00+09:00') - Date.now()
+    const launchTimer = atRelease > 0 && atRelease < 2_147_483_647 ? window.setTimeout(refresh, atRelease + 1000) : null
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+      window.clearTimeout(launchTimer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [])
   const productSignupPath = authPath(signupPath, '/magazine/issue-02/')
   useEffect(() => {
     const previousTitle = document.title
-    document.title = 'DUST LINE 第2号予告｜DesertX・ユーラシア大陸横断'
+    document.title = 'DUST LINE 第2号｜DesertX・ユーラシア大陸横断'
     if (!window.location.hash) window.scrollTo(0, 0)
     return () => { document.title = previousTitle }
   }, [])
@@ -80,14 +111,14 @@ export default function Issue02ProductPage({
         </figure>
 
         <div className="issue-product__summary reveal">
-          <div className="issue-product__status"><span aria-hidden="true" />第2号予告 / 発売日決定</div>
+          <div className="issue-product__status"><span aria-hidden="true" />{saleOpen ? '第2号 / 発売中' : '第2号予告 / 発売日決定'}</div>
           <p className="issue-product__eyebrow">ISSUE 02 / DIGITAL QUARTERLY</p>
           <h1 id="issue-02-title">DUST LINE <span>ISSUE 02</span></h1>
           <p className="issue-product__lead">
             decheeeeさんとDUCATI DesertXでたどる、ユーラシア大陸横断。
-            日本・韓国・ロシア・モンゴルの旅に加え、みちのくアドベンチャーラリーや「国を護るオートバイ」などを収録予定です。
+            日本・韓国・ロシア・モンゴルの旅に加え、みちのくアドベンチャーラリーや「国を護るオートバイ」などを収録。
           </p>
-          <a className="issue-product__contents-link" href="#issue-02-contents">収録予定を見る <Arrow /></a>
+          <a className="issue-product__contents-link" href="#issue-02-contents">収録記事を見る <Arrow /></a>
 
           <dl className="issue-product__facts">
             <div><dt>販売価格</dt><dd><strong>{issue02Announcement.priceLabel}</strong><span>税込・日本円</span></dd></div>
@@ -97,11 +128,11 @@ export default function Issue02ProductPage({
           </dl>
 
           <div className="issue-product__actions">
-            <IssueCheckout />
+            <IssueCheckout saleOpen={saleOpen} />
             <a href={productSignupPath} onClick={() => trackAnalyticsEvent('signup_cta_click')}>無料会員登録 <Arrow /></a>
           </div>
           <p className="issue-product__purchase-note">
-            現在は注文・決済を受け付けていません。校正稿をもとに制作を進めています。収録内容・ページ数・表紙は、最終校正で変更になる場合があります。
+            {saleOpen ? '決済完了後、購入に使用した会員アカウントのマイライブラリから本誌を読めます。' : '販売は2026年12月25日午前0時（日本時間）からです。'}
           </p>
         </div>
       </section>
@@ -111,7 +142,7 @@ export default function Issue02ProductPage({
         <header className="issue-product__preview-heading reveal">
           <p className="issue-product__kicker">TRAVEL / MACHINE / COLUMN / STAY</p>
           <h2 id="issue-02-editorial-title">旅と、走りと、挑戦と。</h2>
-          <p>第2号の主な収録予定記事をご紹介します。</p>
+          <p>第2号の主な収録記事をご紹介します。</p>
         </header>
         <div className="issue-product__features">
           <article className="reveal">
@@ -188,7 +219,7 @@ export default function Issue02ProductPage({
       <section className="issue-product__delivery" aria-labelledby="issue-02-delivery-title">
         <header className="issue-product__delivery-header reveal">
           <div className="issue-product__section-label issue-product__section-label--light"><span>02</span><span>BUY & READ</span></div>
-          <h2 id="issue-02-delivery-title">販売開始後の、<br />購入と閲覧。</h2>
+          <h2 id="issue-02-delivery-title">電子版の購入と閲覧。</h2>
         </header>
         <ol className="issue-product__steps">
           {purchaseSteps.map((step) => (
@@ -224,7 +255,7 @@ export default function Issue02ProductPage({
       <section className="issue-product__closing" aria-labelledby="issue-02-closing-title">
         <div className="reveal">
           <p>ISSUE 01 / FREE TO READ</p>
-          <h2 id="issue-02-closing-title">第2号を待つあいだに、<br />創刊号を。</h2>
+          <h2 id="issue-02-closing-title">無料で読める<br />創刊号。</h2>
         </div>
         <div className="issue-product__closing-actions reveal">
           <a className="issue-product__primary-link" href={productSignupPath} onClick={() => trackAnalyticsEvent('signup_cta_click')}>無料会員登録 <Arrow /></a>

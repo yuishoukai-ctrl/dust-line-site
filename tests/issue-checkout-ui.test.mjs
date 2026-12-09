@@ -9,7 +9,7 @@ import {transformWithOxc} from 'vite'
 import * as checkout from '../src/lib/issue-checkout.js'
 import * as navigation from '../src/lib/member-navigation.js'
 
-async function markup({enabled=false,search=''}={}) {
+async function markup({enabled=false,saleOpen=false,search=''}={}) {
   const source=await readFile(new URL('../src/IssueCheckout.jsx',import.meta.url),'utf8')
   const transformed=await transformWithOxc(source,'IssueCheckout.jsx',{jsx:{runtime:'automatic'}})
   const context=vm.createContext({window:{location:{search}},URLSearchParams})
@@ -17,7 +17,7 @@ async function markup({enabled=false,search=''}={}) {
   const module=new vm.SourceTextModule(transformed.code,{context,initializeImportMeta:meta=>{meta.env={VITE_ISSUE_PAYMENTS_ENABLED:enabled?'true':'false',DEV:false}}})
   await module.link(specifier=>{const values=imports[specifier];assert.ok(values,`unexpected dependency ${specifier}`);return new vm.SyntheticModule(Object.keys(values),function(){for(const [key,value] of Object.entries(values))this.setExport(key,value)},{context})})
   await module.evaluate()
-  return renderToStaticMarkup(React.createElement(module.namespace.default))
+  return renderToStaticMarkup(React.createElement(module.namespace.default,{saleOpen}))
 }
 
 test('closed sales show a disabled purchase and keep library/terms links',async()=>{
@@ -35,7 +35,9 @@ test('an existing checkout return can read its status while new sales are closed
 })
 
 test('enabled sales still require the purchase-conditions checkbox',async()=>{
-  const html=await markup({enabled:true})
+  const before=await markup({enabled:true,saleOpen:false})
+  assert.doesNotMatch(before,/type="checkbox"/)
+  const html=await markup({enabled:true,saleOpen:true})
   assert.match(html,/type="checkbox"/)
   assert.match(html,/<button[^>]*disabled[^>]*>1,480円で購入手続きへ<\/button>/)
   assert.match(html,/自動更新なし/)
@@ -47,6 +49,16 @@ test('paid metadata never publishes an upcoming, malformed or free issue',()=>{
   assert.equal(checkout.paidIssueMetadata({...record,id:'../private'}),null)
   assert.equal(checkout.paidIssueMetadata({...record,price_jpy:0}),null)
   assert.equal(checkout.paidIssueMetadata(record).readerPath,'/issues/issue-02/')
+})
+
+test('only the published issue with the exact advertised price opens checkout',async()=>{
+  const row={id:'issue-02',status:'published',price_jpy:1480,currency:'JPY'}
+  for(const [data,error,expected] of [[row,null,true],[null,null,false],[row,new Error(),false],
+    [{...row,status:'upcoming'},null,false],[{...row,price_jpy:1500},null,false],[{...row,currency:'USD'},null,false]]){
+    const client={from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data,error})})})})}
+    assert.equal(await checkout.isIssue02OnSale(client),expected)
+  }
+  assert.equal(checkout.paidIssueMetadata({...record,published_at:'2026-12-24T15:00:00Z'}).releaseDate,'2026-12-25')
 })
 
 test('library reads only the requested member rights, filters expired rights and deduplicates issues',async()=>{

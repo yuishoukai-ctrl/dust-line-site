@@ -298,7 +298,7 @@ function Issue02Announcement() {
     <section className="issue-announcement section" id="issue-02-preview" aria-labelledby="issue-announcement-title">
       <div className="issue-announcement__inner">
         <div className="issue-announcement__copy">
-          <p className="issue-announcement__label">DUST LINE 第2号予告</p>
+          <p className="issue-announcement__label">DUST LINE 第2号</p>
           <h2 id="issue-announcement-title"><span>ユーラシア</span><span>大陸横断。</span></h2>
           <p className="issue-announcement__lead">
             decheeeeさんがDUCATI DesertXでたどった、日本・韓国・ロシア・モンゴルの旅。
