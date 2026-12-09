@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
-import { requestedPage, safePdfLink } from './lib/pdf-viewer.js'
+import { layoutPdfPages, pageLinks, pageRange, requestedPage } from './lib/pdf-viewer.js'
 import { attachPdfPinch } from './lib/pdf-gestures.js'
-import { renderBufferedPage } from './lib/pdf-canvas-buffer.js'
+import { renderBufferedPages } from './lib/pdf-canvas-buffer.js'
 
 const pdfAssetRoot = '/pdfjs/6.3.289/'
 
@@ -20,10 +20,12 @@ export default function PdfMagazineViewer({ url, title }) {
   const [pdf, setPdf] = useState(null)
   const [count, setCount] = useState(0)
   const [pageNumber, setPageNumber] = useState(1)
-  const [displayedPageNumber, setDisplayedPageNumber] = useState(0)
+  const [spread, setSpread] = useState(false)
+  const [displayedRange, setDisplayedRange] = useState('')
   const [pageInput, setPageInput] = useState('1')
   const [zoom, setZoom] = useState(1)
   const [width, setWidth] = useState(0)
+  const [heightLimit, setHeightLimit] = useState(Infinity)
   const [loading, setLoading] = useState(true)
   const [rendering, setRendering] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -31,7 +33,9 @@ export default function PdfMagazineViewer({ url, title }) {
   const [pageError, setPageError] = useState('')
   const [links, setLinks] = useState([])
   const [attempt, setAttempt] = useState(0)
-  gestureStateRef.current = { zoom, ready: Boolean(pdf && displayedPageNumber && !loading && !rendering && !error && !pageError) }
+  const [first, last] = pageRange(pageNumber, count, spread)
+  const rangeLabel = first === last ? String(first) : `${first}–${last}`
+  gestureStateRef.current = { zoom, ready: Boolean(pdf && displayedRange && !loading && !rendering && !error && !pageError) }
 
   useEffect(() => {
     const pinch = attachPdfPinch({
@@ -56,7 +60,7 @@ export default function PdfMagazineViewer({ url, title }) {
     pendingFocusRef.current = null
     setLoading(true)
     setPdf(null)
-    setDisplayedPageNumber(0)
+    setDisplayedRange('')
     setCount(0)
     setProgress(0)
     setError('')
@@ -80,7 +84,7 @@ export default function PdfMagazineViewer({ url, title }) {
         task = pdfjs.getDocument({
           url,
           // Once loaded, later page turns never request an expired signed URL.
-          // Keep only one rendered page in memory, not 130 canvases.
+          // Rasterize only the current page or spread.
           disableRange: true,
           isEvalSupported: false,
           cMapUrl: new URL(`${pdfAssetRoot}cmaps/`, window.location.origin).href,
@@ -120,12 +124,16 @@ export default function PdfMagazineViewer({ url, title }) {
     if (!host) return undefined
     const measure = () => {
       // A scrollbar appearing during the live preview must not cancel a pinch.
-      if (!pinchRef.current?.isActive()) setWidth(Math.max(1, host.clientWidth - 24))
+      if (pinchRef.current?.isActive()) return
+      setWidth(Math.max(1, host.clientWidth - 24))
+      const maxHeight = parseFloat(getComputedStyle(host).maxHeight)
+      setHeightLimit(maxHeight > 24 ? maxHeight - 24 : Infinity)
     }
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(host)
-    return () => observer.disconnect()
+    window.addEventListener('resize', measure)
+    return () => { observer.disconnect(); window.removeEventListener('resize', measure) }
   }, [])
 
   useEffect(() => {
@@ -134,55 +142,38 @@ export default function PdfMagazineViewer({ url, title }) {
     hostRef.current.scrollLeft = 0
     hostRef.current.scrollTop = 0
     setPageInput(String(pageNumber))
-  }, [pageNumber])
+  }, [pageNumber, spread])
 
   useEffect(() => {
     if (!pdf || !width) return undefined
     let active = true
-    let page
     let task
     setRendering(true)
     setPageError('')
     setLinks([])
     async function render() {
+      if (!active) return
+      const pages = []
       try {
-        page = await pdf.getPage(pageNumber)
-        if (!active) { page.cleanup(); return }
-        // Resize/zoom/page changes can arrive before a cancelled render settles.
-        // Keep at most one temporary render buffer alive at a time.
-        await renderCycleRef.current?.catch(() => {})
-        if (!active) { page.cleanup(); return }
-        const original = page.getViewport({ scale: 1 })
-        const viewport = page.getViewport({ scale: width / original.width * zoom })
-        const bufferedRender = renderBufferedPage({
-          page, viewport, visibleCanvas: canvasRef.current,
+        for (let number = first; number <= last; number++) {
+          pages.push(await pdf.getPage(number))
+          if (!active) return
+        }
+        const layout = layoutPdfPages(pages, width, zoom, spread ? heightLimit : Infinity)
+        const annotations = await renderBufferedPages({
+          layout, visibleCanvas: canvasRef.current,
           deviceRatio: window.devicePixelRatio,
           isActive: () => active,
           onTask: (current) => { task = current },
           beforeCommit: () => pinchRef.current?.cancel(),
         })
-        renderCycleRef.current = bufferedRender
-        const annotations = await bufferedRender
         if (!active || annotations === null) return
-        setLinks(annotations.filter((item) => item.subtype === 'Link' && (safePdfLink(item.url) || item.dest))
-          .map((item) => {
-            const [x1, y1] = viewport.convertToViewportPoint(item.rect[0], item.rect[1])
-            const [x2, y2] = viewport.convertToViewportPoint(item.rect[2], item.rect[3])
-            return {
-              id: item.id, href: safePdfLink(item.url), dest: item.dest,
-              style: {
-                left: `${Math.min(x1, x2) / viewport.width * 100}%`,
-                top: `${Math.min(y1, y2) / viewport.height * 100}%`,
-                width: `${Math.abs(x2 - x1) / viewport.width * 100}%`,
-                height: `${Math.abs(y2 - y1) / viewport.height * 100}%`,
-              },
-            }
-          }))
+        setLinks(layout.sheets.flatMap((sheet, i) => pageLinks(annotations[i], sheet, layout)))
         if (pendingFocusRef.current) {
-          pinchRef.current?.focus(pendingFocusRef.current, viewport.width, viewport.height)
+          pinchRef.current?.focus(pendingFocusRef.current, layout.width, layout.height)
           pendingFocusRef.current = null
         }
-        setDisplayedPageNumber(pageNumber)
+        setDisplayedRange(rangeLabel)
         setRendering(false)
       } catch (failure) {
         if (!active || failure?.name === 'RenderingCancelledException') return
@@ -191,17 +182,17 @@ export default function PdfMagazineViewer({ url, title }) {
         pendingFocusRef.current = null
         setRendering(false)
         setPageError('このページを表示できませんでした。もう一度表示するか、PDFを直接開いてください。')
+      } finally {
+        for (const page of pages) page.cleanup()
       }
     }
-    render()
+    // A cancelled job must release its pages before a newer job uses the same PDF.js page proxies.
+    renderCycleRef.current = Promise.resolve(renderCycleRef.current).then(render, render)
     return () => {
       active = false
       task?.cancel()
-      // Wait for rendering to stop before releasing the page's image/font data.
-      if (task) task.promise.catch(() => {}).finally(() => page?.cleanup())
-      else page?.cleanup()
     }
-  }, [pdf, pageNumber, width, zoom, attempt])
+  }, [pdf, first, last, rangeLabel, spread, width, heightLimit, zoom, attempt])
 
   const changeZoom = (event) => {
     pendingFocusRef.current = null
@@ -227,36 +218,40 @@ export default function PdfMagazineViewer({ url, title }) {
     } catch { setPageError('リンク先のページを開けませんでした。ページ番号から移動してください。') }
   }
   const pageControls = (position) => (
-    <div className="pdf-reader__toolbar" aria-label={`${position}ページ操作`}>
-      <button type="button" disabled={!pdf || pageNumber <= 1 || loading} onClick={() => setPageNumber((value) => value - 1)}>前のページ</button>
-      <span aria-live="polite">{pageNumber} / {count || '—'}</span>
-      <button type="button" disabled={!pdf || pageNumber >= count || loading} onClick={() => setPageNumber((value) => value + 1)}>次のページ</button>
+    <div className={`pdf-reader__toolbar${spread ? ' pdf-reader__toolbar--rtl' : ''}`} aria-label={`${position}ページ操作`}>
+      <button type="button" disabled={!pdf || first <= 1 || loading} onClick={() => setPageNumber(Math.max(1, first - (spread ? 2 : 1)))}>{spread ? '前の見開き' : '前のページ'}</button>
+      <span aria-live="polite">{rangeLabel} / {count || '—'}</span>
+      <button type="button" disabled={!pdf || last >= count || loading} onClick={() => setPageNumber(last + 1)}>{spread ? '次の見開き' : '次のページ'}</button>
     </div>
   )
   return (
     <div className="pdf-reader">
       {pageControls('上部')}
       <div className="pdf-reader__settings">
+        <div className="pdf-reader__modes" role="group" aria-label="誌面の表示形式">
+          <button type="button" aria-pressed={!spread} onClick={() => setSpread(false)}>単ページ</button>
+          <button type="button" aria-pressed={spread} onClick={() => setSpread(true)}>見開き</button>
+        </div>
         <form onSubmit={goToPage}>
           <label>ページ <input aria-label="移動先のページ" inputMode="numeric" type="number" min="1" max={count || 1} value={pageInput} onChange={(event) => setPageInput(event.target.value)} disabled={!pdf} /></label>
           <button type="submit" disabled={!pdf}>移動</button>
         </form>
         <label>表示倍率 <select value={zoom} onChange={changeZoom} disabled={!pdf}>
-          <option value="1">幅に合わせる</option>
+          <option value="1">{spread ? '全体に合わせる' : '幅に合わせる'}</option>
           <option value="1.5">150%</option>
           <option value="2">200%</option>
           <option value="3">300%</option>
           {!zoomPresets.includes(zoom) && <option value={zoom}>{Math.round(zoom * 100)}%</option>}
         </select></label>
       </div>
-      <p className="pdf-reader__gesture-help">2本指で拡大・縮小できます。拡大した誌面は指で動かせます。「幅に合わせる」で元に戻ります。</p>
+      <p className="pdf-reader__gesture-help">2本指で拡大・縮小できます。拡大した誌面は指で動かせます。</p>
       <div ref={hostRef} className="pdf-reader__viewport" aria-busy={loading || rendering}>
         {loading && <p className="pdf-reader__status" role="status">誌面を読み込んでいます{progress ? `… ${progress}%` : '…'}<small>初回はデータの読み込みに時間がかかる場合があります。</small></p>}
         {error && <p className="pdf-reader__status member-message--error" role="alert">{error}</p>}
-        {rendering && !loading && (!displayedPageNumber || displayedPageNumber !== pageNumber) && <p className="pdf-reader__render-status" role="status">{pageNumber}ページを表示しています…</p>}
+        {rendering && !loading && displayedRange !== rangeLabel && <p className="pdf-reader__render-status" role="status">{rangeLabel}ページを表示しています…</p>}
         <div ref={surfaceRef} className="pdf-reader__surface">
-        <div ref={pageRef} className="pdf-reader__page" hidden={loading || !displayedPageNumber || Boolean(error) || Boolean(pageError)}>
-          <canvas ref={canvasRef} role="img" aria-label={`${title} ${displayedPageNumber || pageNumber}ページ`} />
+        <div ref={pageRef} className="pdf-reader__page" hidden={loading || !displayedRange || Boolean(error) || Boolean(pageError)}>
+          <canvas ref={canvasRef} role="img" aria-label={`${title} ${displayedRange || rangeLabel}ページ`} />
           <div className="pdf-reader__links">
             {links.map((link) => link.href
               ? <a key={link.id} style={link.style} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={`誌面内のリンク：${link.href}`} />
