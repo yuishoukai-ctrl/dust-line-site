@@ -6,7 +6,7 @@ import './issue-checkout.css'
 
 export const issuePaymentsEnabled = import.meta.env.VITE_ISSUE_PAYMENTS_ENABLED === 'true'
 
-export default function IssueCheckout() {
+export default function IssueCheckout({ saleOpen = false } = {}) {
   const [confirmed, setConfirmed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState(null)
@@ -39,7 +39,7 @@ export default function IssueCheckout() {
   }, [returned, orderId])
 
   const purchase = async () => {
-    if (!issuePaymentsEnabled) { setError('SALES_CLOSED'); return }
+    if (!issuePaymentsEnabled || !saleOpen) { setError('SALES_CLOSED'); return }
     setBusy(true); setError('')
     try {
       const data = await callIssueCheckout(supabase, { action: 'checkout', issue_id: 'issue-02' })
@@ -69,7 +69,7 @@ export default function IssueCheckout() {
       ) : (
         <>
           {cancelled && <p role="status">決済画面から戻りました。購入済みか不明な場合は、先にマイライブラリをご確認ください。</p>}
-          {issuePaymentsEnabled ? (
+          {issuePaymentsEnabled && saleOpen ? (
             <>
               <label><input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} />対象号・税込価格・単品購入と提供条件を確認しました。</label>
               <button type="button" disabled={!confirmed || busy} onClick={purchase}>{busy ? '決済画面を準備中…' : '1,480円で購入手続きへ'}</button>

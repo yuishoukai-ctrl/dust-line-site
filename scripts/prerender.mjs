@@ -248,8 +248,8 @@ const routes = [
   {
     path: '/magazine/issue-02/',
     source: '/?page=issue-02-product',
-    title: 'DUST LINE 第2号予告｜DesertX・ユーラシア大陸横断',
-    description: `DUST LINE第2号の電子版は${issue02Announcement.releaseDateLabel}発売、税込${issue02Announcement.priceLabel}。decheeeeのDesertXによるユーラシア大陸横断、フサベルFS650E、BONSAIMOTO、HOTEL AZを収録予定。各号単品販売。`,
+    title: 'DUST LINE 第2号｜DesertX・ユーラシア大陸横断',
+    description: `DUST LINE第2号の電子版は${issue02Announcement.releaseDateLabel}発売、税込${issue02Announcement.priceLabel}。decheeeeのDesertXによるユーラシア大陸横断、フサベルFS650E、BONSAIMOTO、HOTEL AZを収録。各号単品販売。`,
     image: '/images/magazine/issue-02/desertx-cover-960.webp',
     imageAlt: 'decheeeeとDUCATI DesertXを表紙にしたDUST LINE第2号の制作中の表紙',
     schemaType: 'WebPage',
