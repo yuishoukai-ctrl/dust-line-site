@@ -61,7 +61,7 @@ const partsContactUrl = `${contactFormUrl}?topic=parts`
 const underGuardContactUrl = `${partsContactUrl}&product=${underGuardLaunch.slug}`
 const underGuardArticlePath = `${homePath}${underGuardLaunch.path.slice(1)}`
 const magazineContactUrl = `${contactFormUrl}?topic=magazine`
-const paintFormUrl = 'https://forms.gle/GxxkzYxkqjCHdfm46'
+const paintFormUrl = `${partsContactUrl}&service=paint`
 const suzuriShopUrl = 'https://suzuri.jp/dustline'
 const officialXUrl = 'https://x.com/DUSTLINE_ADV'
 const officialInstagramUrl = 'https://www.instagram.com/dustlineadv/'
@@ -271,79 +271,47 @@ function Hero() {
     <section className="hero" id="top">
       <div className="hero__image" style={{ backgroundImage: `url(${assetPath('hero-rider.jpg')})` }} role="img" aria-label="ダートを走るアドベンチャーバイク" />
       <div className="hero__veil" />
-      <div className="hero__content reveal">
+      <div className="hero__content">
         <p className="eyebrow">ADVENTURE MOTORCYCLE JOURNAL</p>
-        <p className="hero__release-badge">創刊号 無料公開中<span>2026.10.01 / ISSUE 01</span></p>
         <h1><span>道の先ではなく、</span><span>道の外へ。</span></h1>
-        <p className="hero__lead">
-          地図に残らない時間を走る。DUST LINEは、オフロードバイクとアドベンチャーバイクの旅、
-          車両製作、道具、そしてライダーの選択を記録する季刊誌です。
-        </p>
-        <div className="hero__actions">
-          <a className="button button--accent" href={firstIssue.readerPath} onClick={() => trackAnalyticsEvent('signup_cta_click')}>創刊号を無料で読む <ArrowIcon /></a>
-          <a className="text-link" href="#issue">創刊号について見る <ArrowIcon /></a>
+        <p className="hero__lead">オフロードバイクとアドベンチャーバイクの季刊誌、DUST LINE。旅の記録と、走るための車両づくりを届けます。</p>
+        <a className="button button--accent" href={firstIssue.readerPath} onClick={() => trackAnalyticsEvent('signup_cta_click')}>創刊号を無料で読む <ArrowIcon /></a>
+        <p className="hero__reading-note">全130ページ ・ 無料会員登録で閲覧</p>
+      </div>
+      <a className="hero-issue" id="issue-02-preview" href={issue02ProductPagePath}>
+        <img
+          src={assetPath('magazine/issue-02/issue-02-cover-480.webp')}
+          srcSet={`${assetPath('magazine/issue-02/issue-02-cover-480.webp')} 480w, ${assetPath('magazine/issue-02/issue-02-cover-960.webp')} 960w`}
+          sizes="(max-width: 760px) 28vw, 254px"
+          width="480" height="679"
+          alt="DUST LINE 第2号の表紙"
+          decoding="async"
+        />
+        <div className="hero-issue__copy">
+          <p><time dateTime={issue02Announcement.releaseDate}>{issue02Announcement.releaseDateLabel.replace(/^\d+年/, '')}発売</time><span>電子版 {issue02Announcement.priceLabel}（税込）</span></p>
+          <h2>ユーラシア大陸横断。</h2>
+          <span>第2号の特集を見る <ArrowIcon /></span>
         </div>
-        <p className="hero__reading-note">全130ページ · 無料会員登録で読めます</p>
-      </div>
-      <div className="hero__index" aria-hidden="true">
-        <span>DL</span><span>001</span><span>JPN</span>
-      </div>
-      <div className="scroll-cue" aria-hidden="true"><span />SCROLL</div>
+      </a>
     </section>
   )
 }
 
-function Issue02Announcement() {
+function HomeShortcuts() {
   return (
-    <section className="issue-announcement section" id="issue-02-preview" aria-labelledby="issue-announcement-title">
-      <div className="issue-announcement__inner">
-        <div className="issue-announcement__copy">
-          <p className="issue-announcement__label">DUST LINE 第2号</p>
-          <h2 id="issue-announcement-title"><span>ユーラシア</span><span>大陸横断。</span></h2>
-          <p className="issue-announcement__lead">
-            decheeeeさんがDUCATI DesertXでたどった、日本・韓国・ロシア・モンゴルの旅。
-          </p>
-          <dl className="issue-announcement__facts">
-            <div>
-              <dt>発売日</dt>
-              <dd><time dateTime={issue02Announcement.releaseDate}>{issue02Announcement.releaseDateLabel}</time></dd>
-            </div>
-            <div>
-              <dt>電子版価格</dt>
-              <dd>{issue02Announcement.priceLabel}<small>（税込）</small></dd>
-            </div>
-          </dl>
-          <a className="button issue-announcement__link" href={issue02ProductPagePath}>第2号の詳細を見る <ArrowIcon /></a>
-        </div>
-        <figure className="issue-announcement__cover">
-          <img
-            src={assetPath('magazine/issue-02/desertx-cover-480.webp')}
-            srcSet={`${assetPath('magazine/issue-02/desertx-cover-480.webp')} 480w, ${assetPath('magazine/issue-02/desertx-cover-960.webp')} 960w`}
-            sizes="(max-width: 760px) 232px, 280px"
-            width="480"
-            height="678"
-            alt="decheeeeさんとDUCATI DesertXを写したDUST LINE第2号の制作中の表紙"
-            loading="lazy"
-            decoding="async"
-          />
-          <figcaption>制作中の表紙　写真：decheeee</figcaption>
-        </figure>
-      </div>
-    </section>
+    <nav className="home-shortcuts" aria-label="目的から探す">
+      <a href="#news">NEWS <ArrowIcon /></a>
+      <a href="#stories">記事を読む <ArrowIcon /></a>
+      <a href={partsPagePath}>パーツを探す <ArrowIcon /></a>
+      <a href={paintPagePath}>塗装料金・見積もり <ArrowIcon /></a>
+    </nav>
   )
 }
+
 
 function HomeNews() {
-  const sectionRef = useRef(null)
-
-  useEffect(() => {
-    if (window.location.hash === '#news') {
-      sectionRef.current?.scrollIntoView({ behavior: 'instant' })
-    }
-  }, [])
-
   return (
-    <section className="home-news" id="news" aria-labelledby="home-news-title" ref={sectionRef}>
+    <section className="home-news" id="news" aria-labelledby="home-news-title">
       <div className="home-news__inner">
         <h2 id="home-news-title" className="home-news__title">NEWS</h2>
         <UnderGuardTeaser assetPath={assetPath} articlePath={underGuardArticlePath} />
@@ -735,7 +703,7 @@ function AdvertisePage() {
 function FeaturedStory() {
   return (
     <section className="feature section" id="stories">
-      <div className="section-label section-label--light reveal"><span>02</span><span>LATEST STORY</span></div>
+      <div className="section-label section-label--light reveal"><span>02</span><span>FEATURED STORY</span></div>
       <a
         className="feature__frame reveal"
         href={`${homePath}articles/ktm-990-adv-s/`}
@@ -746,7 +714,7 @@ function FeaturedStory() {
         <div className="feature__copy">
           <p>MACHINE PROFILE / 12 YEARS</p>
           <h2>KTM 990<br />ADVENTURE S。</h2>
-          <span>12年乗って分かった、ダートで際立つLC8。<ArrowIcon /></span>
+          <span>2007年型に12年乗って分かった、ダートで際立つLC8。<ArrowIcon /></span>
         </div>
         <div className="feature__number" aria-hidden="true">03</div>
       </a>
@@ -787,34 +755,33 @@ function StoryGrid() {
   )
 }
 
-function PaintServiceBanner() {
+function GarageServices() {
   return (
-    <section className="paint-service-banner" aria-labelledby="paint-service-banner-title">
-      <div className="paint-service-banner__word" aria-hidden="true">PAINT</div>
-      <div className="paint-service-banner__inner">
-        <div className="paint-service-banner__copy reveal">
-          <p>DUST LINE GARAGE / PAINT SERVICE</p>
-          <h2 id="paint-service-banner-title">
-            <span>走る部品を、</span>
-            <span>もう一度</span>
-            <span>仕上げる。</span>
-          </h2>
-          <span>
-            パウダーコート、ガンコート、セラコート。施工内容と参考価格を確認し、
-            写真を添えて見積もりを依頼できます。
-          </span>
-          <a className="button button--accent" href={paintPagePath}>
-            塗装依頼・価格表を見る <ArrowIcon />
-          </a>
+    <section className="home-garage" aria-label="パーツ販売と塗装サービス">
+      <div className="home-garage__parts">
+        <img src={assetPath(underGuardLaunch.photo)} alt="ジェベル250に装着したアンダーガード" loading="lazy" decoding="async" />
+        <p>GUARD FACTORY</p>
+        <h2>車種からパーツを探す。</h2>
+        <div className="home-garage__links">
+          <a href={`${partsPagePath}#guard-factory`}>ジェベル250 <ArrowIcon /></a>
+          <a href={`${partsPagePath}#lineup`}>BMW F 450 GS <ArrowIcon /></a>
         </div>
-        <div className="paint-service-banner__visual reveal">
-          <img
-            src={assetPath('paint-service/paint-finish-composite-transparent-v3.png')}
-            alt="DUST LINEが塗装したホイール、キャリパー、小物部品"
-            loading="lazy"
-            decoding="async"
-          />
+        <a className="button" href={partsPagePath}>全製品を見る <ArrowIcon /></a>
+      </div>
+      <div className="home-garage__paint">
+        <img
+          src={assetPath('paint-service/paint-finish-960.webp')}
+          srcSet={[640, 960, 1440].map((w) => `${assetPath(`paint-service/paint-finish-${w}.webp`)} ${w}w`).join(', ')}
+          sizes="(max-width: 760px) 88vw, 42vw"
+          alt="塗装したホイールとブレーキキャリパー" loading="lazy" decoding="async"
+        />
+        <p>DUST LINE GARAGE</p>
+        <h2>バイク部品の塗装。</h2>
+        <div className="home-garage__links">
+          <a href={`${paintPagePath}#paint-catalog-title`}>料金表 <ArrowIcon /></a>
+          <a href={`${paintPagePath}#paint-work-title`}>施工例 <ArrowIcon /></a>
         </div>
+        <a className="button" href={paintFormUrl}>塗装の見積もりを相談する <ArrowIcon /></a>
       </div>
     </section>
   )
@@ -916,7 +883,7 @@ function PrivacyPage() {
             <section className="legal-block reveal">
               <div className="legal-block__heading"><span>04</span><h3>外部サービス</h3></div>
               <div className="legal-block__body">
-                <p>会員登録と認証にはSupabaseを、同意いただいた場合のアクセス解析にはGoogle Analytics 4を利用します。また、当サイトにはSUZURI、X、Googleフォームなど外部サービスへのリンクがあります。各サービスで取り扱われる情報には、それぞれの利用規約・プライバシーポリシーが適用されます。</p>
+                <p>会員登録と認証にはSupabaseを、同意いただいた場合のアクセス解析にはGoogle Analytics 4を利用します。また、当サイトにはSUZURI、X、Instagramなど外部サービスへのリンクがあります。各サービスで取り扱われる情報には、それぞれの利用規約・プライバシーポリシーが適用されます。</p>
                 <p>「English」はGoogle翻訳による公開Webページの自動翻訳を別タブで開きます。選択した公開ページのURLがGoogleに送られます。会員ページ・認証用URLや、URLのクエリ・フラグメントに含まれる情報は翻訳リンクに含めません。翻訳には誤りが生じる場合があり、正式な内容は日本語の原文をご確認ください。画像内の文字や雑誌PDFの誌面は、この機能では翻訳されません。</p>
                 <p>当サイトはAmazonアソシエイト・プログラムを利用しています。Amazonへのアフィリエイトリンクには紹介元を識別する情報が含まれ、リンク先でAmazonがCookie等を使用して購入などの成果を計測する場合があります。Amazonでの情報の取り扱いは、<a href="https://www.amazon.co.jp/gp/help/customer/display.html?nodeId=201909010" target="_blank" rel="noopener">Amazon.co.jpプライバシー規約</a>をご確認ください。</p>
                 <p>部品の仮予約情報はSupabaseで管理します。不正送信を防ぐ安全確認にはCloudflare Turnstileを使用し、IPアドレスやブラウザ等の技術情報をCloudflareが処理します。詳しくは<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noreferrer">Cloudflareプライバシーポリシー</a>をご確認ください。仮予約情報の訂正・取り消しは、受付番号を添えてお問い合わせください。</p>
@@ -1274,6 +1241,11 @@ function Footer({ currentPage = null }) {
 
 function App() {
   useEffect(() => {
+    // Deep links from the home page can arrive before React mounts the section.
+    const sectionId = window.location.hash.slice(1)
+    if (sectionId) {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'instant' })
+    }
     const elements = document.querySelectorAll('.reveal')
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
@@ -1534,11 +1506,11 @@ function App() {
       <Header />
       <main id="main" className="home-page">
         <Hero />
-        <Issue02Announcement />
+        <HomeShortcuts />
         <HomeNews />
         <FeaturedStory />
         <StoryGrid />
-        <PaintServiceBanner />
+        <GarageServices />
         <Issue />
         <LineCommunity assetPath={assetPath} />
       </main>

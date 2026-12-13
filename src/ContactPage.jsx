@@ -7,6 +7,8 @@ export default function ContactPage({ privacyPath }) {
   const params = new URLSearchParams(window.location.search)
   const requestedTopic = params.get('topic')
   const underGuardInquiry = requestedTopic === 'parts' && params.get('product') === underGuardLaunch.slug
+  const paintInquiry = requestedTopic === 'parts' && !underGuardInquiry && params.get('service') === 'paint'
+  const photoNote = '部品の写真は、当店からのメールに返信する際に添付してください。'
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
   const submitting = useRef(false)
@@ -52,12 +54,14 @@ export default function ContactPage({ privacyPath }) {
           <h1>お問い合わせ</h1>
           <p>{underGuardInquiry
             ? 'ジェベル250用アンダーガードの予約・適合についてご相談いただけます。'
-            : '雑誌の購入・閲覧、広告やパーツについてご相談いただけます。'}</p>
+            : paintInquiry ? '塗装のお見積もりを承ります。' + (status === 'sent' ? '' : photoNote)
+            : '雑誌の購入・閲覧、広告、パーツや塗装についてご相談いただけます。'}</p>
         </header>
         {status === 'sent' ? (
           <div className="contact-page__receipt" role="status">
             <h2>お問い合わせを受け付けました</h2>
             <p>ご入力いただいたメールアドレスに返信します。</p>
+            {paintInquiry && <p>{photoNote}</p>}
           </div>
         ) : (
           <form className="contact-form" action={contactEndpoint} method="post" onSubmit={submit} aria-busy={status === 'sending'}>
@@ -82,7 +86,9 @@ export default function ContactPage({ privacyPath }) {
                 name="message"
                 rows={7}
                 maxLength={contactLimits.message}
-                defaultValue={underGuardInquiry ? 'ジェベル250用アンダーガードの予約相談\n車両の型式：\n希望数量：' : undefined}
+                defaultValue={underGuardInquiry
+                  ? 'ジェベル250用アンダーガードの予約相談\n車両の型式：\n希望数量：'
+                  : paintInquiry ? '塗装の見積もり相談\n車種：\n部品名・点数：\n材質・状態：\n希望色・仕上げ：\n希望納期：' : undefined}
                 required
               />
             </label>

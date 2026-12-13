@@ -5,8 +5,11 @@ import { constants, existsSync } from 'node:fs'
 import { dirname, extname, join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
+import { loadEnv } from 'vite'
+import { productDescription, productSchema } from './product-seo.mjs'
+import { getPartsReservationConfig } from '../src/lib/parts-reservation-config.js'
 import { firstIssue, issue02Announcement, issues, journal } from '../src/member-content.js'
-import { guardFactoryProducts, guardFactoryProductPath, guardFactoryPhotoPath } from '../src/guard-factory-products.js'
+import { productTitle, guardFactoryProducts, guardFactoryProductPath, guardFactoryPhotoPath } from '../src/guard-factory-products.js'
 import { motorradShizuoka, shopPhotoPath, hotelAz, hotelAzPhotoPath } from '../src/shop-profiles.js'
 import { gearGuides, gearGuideDate } from '../src/gear-guides.js'
 import { issue01Digests, issue01DigestDate } from '../src/issue01-digests.js'
@@ -17,6 +20,7 @@ const distDir = join(projectRoot, 'dist')
 const siteOrigin = 'https://dustline.jp'
 const publishedDate = '2026-07-17'
 const modifiedDate = '2026-08-06'
+const reservationsEnabled = getPartsReservationConfig(loadEnv('production', projectRoot)).enabled
 
 const routes = [
   {
@@ -146,7 +150,7 @@ const routes = [
     path: '/',
     source: '/',
     title: 'オフロードバイク雑誌 DUST LINE｜アドベンチャー・カスタム・旅',
-    description: `DUST LINEは、オフロードバイクとアドベンチャーバイクの旅、実車製作、カスタム、溶接・塗装を届ける季刊誌。創刊号は${firstIssue.releaseDateLabel}公開。創刊号無料公開中。`,
+    description: 'DUST LINEは、オフロードバイクとアドベンチャーバイクの旅、車両製作、カスタムを届ける季刊誌。創刊号は無料会員登録で全130ページ公開中。第2号はDUCATI DesertXで走るユーラシア大陸横断を特集。',
     image: '/og.png',
     imageAlt: 'DUST LINE ISSUE 01とアドベンチャーバイクの公式ビジュアル',
     schemaType: 'WebPage',
@@ -186,13 +190,14 @@ const routes = [
   ...guardFactoryProducts.map((product) => ({
     path: guardFactoryProductPath(product.slug),
     source: `/?page=${product.slug}`,
-    title: `${product.name}｜Guard Factory｜DUST LINE Parts`,
-    description: product.amazonOffers?.length ? `${product.summary}${product.priceLabel}（${product.priceNote}）。仕上げ別のAmazon購入リンクと仕様・取付条件をご案内します。` : product.collection === 'outdoor' ? `${product.summary}${product.priceLabel}（${product.priceNote}）。${product.salesNote}` : `${product.summary}${product.development ? `${product.photos[0]?.imageLabel ? '開発イメージと試作品写真' : product.imageKind === 'photo' ? '実物写真' : 'CAD開発画像'}を掲載。${product.priceLabel}（${product.priceNote}）。実車適合は確認中。` : '仕様と取付条件をご案内します。'}販売準備中。`,
+    title: productTitle(product),
+    description: productDescription(product, reservationsEnabled),
+    product,
     image: product.photos.length ? `/images/${guardFactoryPhotoPath(product.photos[0].name, product.photos[0].width || 1280)}` : '/images/parts/guard-factory/guard-factory-logo.webp',
     imageAlt: product.photos[0]?.alt || 'Guard Factoryのブランドロゴ',
     schemaType: 'WebPage',
     expectedText: product.shortName,
-    ...(product.amazonOffers?.length ? { modifiedDate: '2026-10-29' } : {}),
+    modifiedDate: '2026-12-14',
   })),
   {
     path: '/advertise/',
@@ -248,16 +253,17 @@ const routes = [
   {
     path: '/magazine/issue-02/',
     source: '/?page=issue-02-product',
-    title: 'DUST LINE 第2号｜DesertX・ユーラシア大陸横断',
+    title: issue02Announcement.pageTitle,
     description: `DUST LINE第2号の電子版は${issue02Announcement.releaseDateLabel}発売、税込${issue02Announcement.priceLabel}。decheeeeのDesertXによるユーラシア大陸横断、フサベルFS650E、BONSAIMOTO、HOTEL AZを収録。各号単品販売。`,
-    image: '/images/magazine/issue-02/desertx-cover-960.webp',
-    imageAlt: 'decheeeeとDUCATI DesertXを表紙にしたDUST LINE第2号の制作中の表紙',
+    image: '/images/magazine/issue-02/issue-02-cover-960.webp',
+    imageAlt: 'DUST LINE第2号の表紙。decheeeeさんとDUCATI DesertX',
     schemaType: 'WebPage',
-    robots: 'noindex,nofollow',
+    modifiedDate: '2026-12-14',
     expectedText: 'DUST LINE ISSUE 02',
   },
   {
     path: '/news/issue-01-release-delay/',
+    sitemap: false, // Historical postponement notice, superseded by the issue archive.
     source: '/?page=issue-01-delay',
     title: 'DUST LINE創刊号のお知らせ｜2026年10月1日無料公開',
     description: `2026年9月1日の発売延期のお知らせに、2026年10月1日の無料公開を追記しました。DUST LINE創刊号は${firstIssue.releaseDateLabel}に無料公開しました。`,
@@ -283,14 +289,14 @@ const routes = [
   {
     path: '/articles/ktm-990-adv-s/',
     source: '/?article=ktm-990-adv-s',
-    title: 'KTM 990 ADVENTURE S｜12年乗って分かったダートで際立つLC8｜DUST LINE',
+    title: 'KTM 990 ADVENTURE S（2007年型）に12年乗って分かったこと｜DUST LINE',
     description: '2007年型KTM 990 ADVENTURE Sを12年所有したライダーが語る、LC8の手応え、前後265mmの足、ダートでの走り、40Lタンクなど3つの変更。',
     image: '/images/ktm-990-adv-s/01-dirt-slide.webp',
     imageAlt: 'ダートでKTM 990 ADVENTURE Sをスライドさせるライダー',
     schemaType: 'Article',
     section: '車両・インプレッション',
     publishedDate: '2026-07-22',
-    modifiedDate: '2026-07-22',
+    modifiedDate: '2026-12-14',
     expectedText: '12年乗って分かった',
   },
   {
@@ -349,11 +355,11 @@ const routes = [
     path: '/offroad-bike-magazine/',
     source: '/offroad-bike-magazine/',
     title: `${journal.title}｜巻号一覧・オフロードバイク季刊誌`,
-    description: `オフロードバイクとアドベンチャーバイクの旅、車両製作、カスタムを届けるDUST LINE。${journal.issnLabel}。創刊号は${firstIssue.releaseDateLabel}公開。創刊号無料公開中。巻号一覧と会員向け閲覧ページをご案内します。`,
+    description: `オフロードバイク雑誌DUST LINEの巻号一覧。第2号は${issue02Announcement.releaseDateLabel}発売、電子版は税込${issue02Announcement.priceLabel}。創刊号は無料会員登録で全130ページを読めます。${journal.issnLabel}。`,
     image: '/images/hero-rider.jpg',
     imageAlt: 'ダートを走るアドベンチャーバイク',
     schemaType: 'CollectionPage',
-    modifiedDate: '2026-09-18',
+    modifiedDate: '2026-12-14',
     expectedText: 'DUST LINE',
   },
   {
@@ -436,8 +442,8 @@ const routes = [
   {
     path: '/paint/',
     source: '/?page=paint',
-    title: 'バイク部品の塗装価格・見積依頼｜DUST LINE GARAGE',
-    description: 'パウダーコート、ガンコート、セラコートの参考価格を掲載。バイク部品の写真を送って見積を依頼できます。',
+    title: 'バイク部品の塗装料金｜パウダーコート・セラコート・ガンコート｜DUST LINE',
+    description: 'バイク部品のパウダーコート、ガンコート、セラコートの参考価格と施工例を掲載。車種や部品名、希望色を公式フォームでお知らせください。写真はメールでお送りいただけます。',
     image: '/og.png',
     imageAlt: 'DUST LINE GARAGEのバイク部品塗装サービス',
     schemaType: 'Service',
@@ -726,7 +732,7 @@ const pageSchema = (route) => {
       name: 'DUST LINE',
       url: `${siteOrigin}/`,
       logo: { '@type': 'ImageObject', url: `${siteOrigin}/images/dust-line-logo.png` },
-      sameAs: ['https://x.com/DUSTLINE_ADV'],
+      sameAs: ['https://x.com/DUSTLINE_ADV', 'https://www.instagram.com/dustlineadv/'],
     },
     {
       '@type': 'WebSite',
@@ -765,6 +771,11 @@ const pageSchema = (route) => {
       primaryImageOfPage: { '@type': 'ImageObject', url: image },
       inLanguage: 'ja-JP',
     })
+  }
+
+  if (route.product) {
+    const product = productSchema(route.product, canonical, image)
+    if (product) graph.push(product)
   }
 
   if (route.path !== '/') {
@@ -821,6 +832,17 @@ const verifyOutput = (documentState, route) => {
       : ''
     throw new Error(`SEO verification failed for ${route.path}: ${failedChecks.join(', ')}${details}`)
   }
+}
+
+// Prevent public product/issue pages from disappearing, and keep private routes out.
+const sitemap = await readFile(join(distDir, 'sitemap.xml'), 'utf8')
+const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
+const expected = routes.filter((route) => route.sitemap !== false && !route.robots?.includes('noindex'))
+  .map((route) => absoluteUrl(route.path))
+const missing = expected.filter((url) => !listed.includes(url))
+const extra = listed.filter((url) => !expected.includes(url))
+if (missing.length || extra.length || listed.length !== new Set(listed).size) {
+  throw new Error(`Check public/sitemap.xml for duplicates, missing [${missing}] or unexpected [${extra}] URLs`)
 }
 
 await access(join(distDir, 'index.html'), constants.R_OK)

@@ -83,6 +83,12 @@
   line-height: 2;
 }
 
+.paint-price__mail-note {
+  max-width: 35em;
+  margin: 12px 0 0;
+  font-size: .84rem;
+  line-height: 1.7;
+}
 .paint-price__hero-cta {
   display: inline-flex;
   align-items: center;

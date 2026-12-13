@@ -175,9 +175,10 @@ export default function PaintPricePage({ formUrl }) {
             パウダーコート、ガンコート、セラコート。
             部品の用途と状態から、必要な仕上げを選びます。
           </p>
-          <a className="paint-price__hero-cta" href={formUrl} target="_blank" rel="noreferrer">
-            写真で見積を依頼する <span aria-hidden="true">→</span>
+          <a className="paint-price__hero-cta" href={formUrl}>
+            塗装の見積もりを相談する <span aria-hidden="true">→</span>
           </a>
+          <p className="paint-price__mail-note">部品の写真は、当店からのメールに返信する際に添付してください。</p>
           <nav className="paint-price__jump-links" aria-label="塗装サービスのページ内案内">
             <a href="#paint-catalog-title">参考価格 <span aria-hidden="true">↓</span></a>
             <a href="#paint-work-title">施工例 <span aria-hidden="true">↓</span></a>
@@ -187,9 +188,11 @@ export default function PaintPricePage({ formUrl }) {
         </div>
         <figure className="paint-price__hero-visual">
           <img
-            src={paintAsset('paint-finish-composite-transparent-v3.png')}
-            width="1856"
-            height="1088"
+            src={paintAsset('paint-finish-960.webp')}
+            srcSet={[640, 960, 1440].map((w) => `${paintAsset(`paint-finish-${w}.webp`)} ${w}w`).join(', ')}
+            sizes="(max-width: 780px) 85vw, 50vw"
+            width="960"
+            height="563"
             alt="塗装を終えた黒いホイールと部品、シルバーと赤のブレーキキャリパー"
             fetchPriority="high"
           />
@@ -275,9 +278,9 @@ export default function PaintPricePage({ formUrl }) {
           </div>
           <div>
             <ol>
-              <li><span>01</span><p><strong>全体を撮る</strong>部品の大きさと形状が分かるよう、正面と裏面を撮影してください。</p></li>
-              <li><span>02</span><p><strong>傷みを寄って撮る</strong>錆、傷、亀裂、油汚れ、旧塗膜の浮きを近くから撮影してください。</p></li>
-              <li><span>03</span><p><strong>材質と希望を書く</strong>車種、部品名、材質、希望色、希望納期を分かる範囲で送ってください。</p></li>
+              <li><span>01</span><p><strong>フォームで相談する</strong>車種、部品名、点数、材質、希望色、希望納期を分かる範囲でお知らせください。</p></li>
+              <li><span>02</span><p><strong>部品を撮影する</strong>正面と裏面の全体写真に加え、錆や傷、旧塗膜の浮きが分かる写真をご用意ください。</p></li>
+              <li><span>03</span><p><strong>メールで写真を送る</strong>当店からのメールに写真を添付してご返信ください。状態を確認し、料金をご案内します。</p></li>
             </ol>
           </div>
         </div>
@@ -285,9 +288,9 @@ export default function PaintPricePage({ formUrl }) {
           {(document?.notes_ja || []).map((note) => <p key={note}>・{note}</p>)}
           <p>・セラコートは用途に応じて塗料シリーズを選定します。すべてのシリーズが同じ耐熱温度ではありません。</p>
         </div>
-        <a className="paint-price__final-cta" href={formUrl} target="_blank" rel="noreferrer">
-          <span>写真見積フォームへ</span>
-          <strong>部品を送る前に、まず相談する。</strong>
+        <a className="paint-price__final-cta" href={formUrl}>
+          <span>写真はメールでお送りください</span>
+          <strong>塗装の見積もりを相談する</strong>
           <i aria-hidden="true">→</i>
         </a>
       </section>
