@@ -11,7 +11,8 @@ import {
   journal, issues, firstIssue, getIssue, canReadIssue,
   getIssueDateLabel, getIssueReadLabel, getIssueEditionLabel, getIssueDescription,
 } from './member-content'
-import { safeLocalReturnPath, authPath } from './lib/member-navigation'
+import { safeLocalReturnPath, authPath, membershipPath } from './lib/member-navigation'
+import MembershipSettings from './MembershipSettings'
 import { loadIssuePdf } from './lib/issue-reader'
 import PdfMagazineViewer from './PdfMagazineViewer'
 import './member-pages.css'
@@ -531,7 +532,10 @@ function LibraryPage({ session, assetPath }) {
           <p>{session.user.email}</p>
           <a className="member-text-link" href={`${journal.path}#issues`}>巻号一覧・収録内容を見る</a>
         </div>
-        <button className="member-signout" type="button" onClick={signOut} disabled={signingOut}>{signingOut ? 'ログアウト中…' : 'ログアウト'}</button>
+        <div className="library-settings">
+          <a href={membershipPath}>メール配信設定・退会</a>
+          <button className="member-signout" type="button" onClick={signOut} disabled={signingOut}>{signingOut ? 'ログアウト中…' : 'ログアウト'}</button>
+        </div>
       </header>
       {purchaseError && <p role="alert">購入した号を確認できませんでした。時間を置いてこのページを開き直してください。</p>}
       {[...issues,...purchased.filter(p => !issues.some(i => i.slug === p.slug))].map((issue) => (
@@ -674,6 +678,7 @@ function IssueReaderPage({ session, issue }) {
 }
 
 export default function MemberPage({ view, assetPath, issueSlug }) {
+  const settings = view === 'library' && new URLSearchParams(window.location.search).get('settings') === 'membership'
   const staticIssue = view === 'issue' ? getIssue(issueSlug) : null
   const [paidIssue, setPaidIssue] = useState(null)
   const [paidIssueLoading, setPaidIssueLoading] = useState(view === 'issue' && !staticIssue && Boolean(supabase))
@@ -692,10 +697,10 @@ export default function MemberPage({ view, assetPath, issueSlug }) {
     const previousTitle = document.title
     document.title = view === 'issue'
       ? (issue ? `${issue.title}｜会員閲覧` : '号が見つかりません｜DUST LINE')
-      : (pageTitles[view] ?? '会員ページ｜DUST LINE')
+      : settings ? 'メール配信設定・退会｜DUST LINE' : (pageTitles[view] ?? '会員ページ｜DUST LINE')
     window.scrollTo(0, 0)
     return () => { document.title = previousTitle }
-  }, [view, issue])
+  }, [view, issue, settings])
 
   let content
   if (paidIssueLoading) content = <LoadingPanel />
@@ -706,6 +711,7 @@ export default function MemberPage({ view, assetPath, issueSlug }) {
   else if (view === 'login') content = <LoginPage session={session} />
   else if (view === 'verify') content = <VerifyPage session={session} />
   else if (view === 'reset') content = <ResetPasswordPage session={session} />
+  else if (settings) content = <MembershipSettings key={session?.user?.id} client={supabase} user={session?.user} />
   else if (view === 'library') content = <LibraryPage session={session} assetPath={assetPath} />
   else content = <IssueReaderPage session={session} issue={issue} />
 

@@ -14,6 +14,21 @@ function request({ payload = body, sender = origin, method = 'POST' } = {}) {
   })
 }
 
+test('membership contact is a support alert, never proof of ownership', async () => {
+  const sent = []
+  const response = await contactRequest(request({ payload: {
+    topic: 'membership', email: body.email, message: '退会を希望します。',
+  } }), {
+    CONTACT_RATE_LIMIT: { limit: async () => ({ success: true }) },
+    CONTACT_EMAIL: { send: async mail => sent.push(mail) },
+  })
+  assert.equal(response.status, 200)
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].to, contactRecipient)
+  assert.equal(sent[0].replyTo, body.email)
+  assert.match(sent[0].text, /^編集部用：.*申請記録を照合/)
+})
+
 test('sends validated inquiry to the fixed recipient, with the reader as reply-to', async () => {
   const sent = []
   const result = await contactRequest(request({ payload: { ...body, to: 'elsewhere@example.com', subject: 'override' } }), {

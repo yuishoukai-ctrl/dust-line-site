@@ -28,6 +28,7 @@ import AnalyticsConsent from './AnalyticsConsent'
 import LineCommunity from './LineCommunity'
 import EnglishLink from './EnglishLink'
 import ContactPage from './ContactPage'
+import { membershipPath } from './lib/member-navigation'
 import { contactRecipient } from './lib/contact'
 import { trackAnalyticsEvent } from './lib/analytics'
 import { prepareVerificationEmail } from './lib/verificationEmail'
@@ -1098,6 +1099,7 @@ function RefundPolicyPage() {
       <section className="legal-block reveal">
         <div className="legal-block__heading"><span>03</span><h3>お問い合わせ方法</h3></div>
         <div className="legal-block__body">
+          <p>会員登録の解約やメールの配信停止は、<a href={membershipPath}>メール配信設定・退会</a>からお手続きください。</p>
           <p><a href={`mailto:${supportEmail}`}>{supportEmail}</a>へ、購入に使用したメールアドレス、対象号、購入日、発生している問題をご連絡ください。パスワード、認証コード、カード番号全桁、セキュリティコードは送信しないでください。</p>
         </div>
       </section>
@@ -1228,6 +1230,7 @@ function Footer({ currentPage = null }) {
         <a href={companyPagePath} aria-current={currentPage === 'company' ? 'page' : undefined}>Company</a>
         <a href={advertisePagePath} aria-current={currentPage === 'advertise' ? 'page' : undefined}>広告募集</a>
         <a href={contactFormUrl} aria-current={currentPage === 'contact' ? 'page' : undefined}>お問い合わせ</a>
+        <a href={membershipPath}>メール配信設定・退会</a>
         <a href={officialXUrl} target="_blank" rel="noreferrer" aria-label="DUST LINE公式X">Official X</a>
         <a href={privacyPagePath} aria-current={currentPage === 'privacy' ? 'page' : undefined}>プライバシー・免責事項</a>
         <a href={commercialDisclosurePagePath} aria-current={currentPage === 'commercial-disclosure' ? 'page' : undefined}>特定商取引法に基づく表記</a>
