@@ -204,6 +204,6 @@ export const issue01Digests = [
       ] },
     ],
     related: ['side-stand-widener', 'powder-coat-pannier-stay'],
-    more: { title: '現在の商品仕様とAmazon購入リンクを見る', href: '/parts/#lineup' },
+    more: { title: 'ジェベル250用ガードの装着例・販売情報を見る', href: '/parts/#guard-factory' }
   },
 ].map((article) => ({ ...article, path: `/articles/${article.slug}/` }))

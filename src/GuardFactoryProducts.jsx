@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { guardFactoryProducts, guardFactoryProductPath, guardFactoryPhotoPath, guardFactoryAmazonUrl } from './guard-factory-products'
+import { productStatus, productTitle, guardFactoryProducts, guardFactoryProductPath, guardFactoryPhotoPath, guardFactoryAmazonUrl } from './guard-factory-products'
 import PartsReservationForm, { canReservePart } from './PartsReservationForm'
 import './guard-factory.css'
 
@@ -72,7 +72,7 @@ export function GuardFactoryLineup({ assetPath, basePath, collection = 'djebel25
               <p className="gf-eyebrow">{product.category}</p>
               <h3><a href={guardFactoryProductPath(product.slug, basePath)}>{product.shortName}</a></h3>
               <p>{product.summary}</p>
-              <div className="gf-card__foot"><p><strong>{product.priceLabel}</strong><span>{product.priceNote}</span></p><span className="gf-status">{product.amazonOffers?.length ? 'Amazonで販売中' : product.statusLabel || '販売準備中'}</span></div>
+              <div className="gf-card__foot"><p><strong>{product.priceLabel}</strong><span>{product.priceNote}</span></p><span className="gf-status">{productStatus(product, canReservePart(product))}</span></div>
               <AmazonPurchaseLinks product={product} />
               {product.shippingEstimate && <p>発送予定：{product.shippingEstimate}<br />製作状況により変更になる場合があります。</p>}
               <div className="gf-card__actions">
@@ -119,7 +119,7 @@ export default function GuardFactoryProductPage({ slug, assetPath, basePath, con
   const hasAmazonOffers = Boolean(product.amazonOffers?.length)
   useEffect(() => {
     const previousTitle = document.title
-    document.title = `${product.name}｜Guard Factory｜DUST LINE Parts`
+    document.title = productTitle(product)
     const reservationAnchor = window.location.hash === '#gf-reservation' && canReservePart(product)
     const frame = reservationAnchor ? requestAnimationFrame(() => document.getElementById('gf-reservation')?.scrollIntoView()) : null
     if (!reservationAnchor) window.scrollTo(0, 0)
@@ -140,7 +140,7 @@ export default function GuardFactoryProductPage({ slug, assetPath, basePath, con
             <h1 id="gf-product-title"><span className="gf-product-model">{product.modelLabel} </span>{product.headingParts.map((term) => <span className="gf-product-term" key={term}>{term}</span>)}</h1>
             <p className="gf-product-copy__summary">{product.summary}</p>
             <p className="gf-price"><strong>{product.priceLabel}</strong><span>{product.priceNote}</span></p>
-            <div className="gf-release"><span className="gf-status">{hasAmazonOffers ? 'Amazonで販売中' : product.statusLabel || '販売準備中'}</span><p>{hasAmazonOffers ? '最新価格・在庫・配送条件はAmazonでご確認ください。' : product.salesNote || <>{product.shippingEstimate ? <>発送予定：{product.shippingEstimate}<br />製作状況により変更になる場合があります。<br />販売開始日・在庫は確認中です。</> : '販売開始日・在庫・納期は確認中です。'}<br />購入先は販売開始後にご案内します。</>}</p></div>
+            <div className="gf-release"><span className="gf-status">{productStatus(product, canReservePart(product))}</span><p>{hasAmazonOffers ? '最新価格・在庫・配送条件はAmazonでご確認ください。' : product.salesNote || <>{product.shippingEstimate ? <>発送予定：{product.shippingEstimate}<br />製作状況により変更になる場合があります。<br />販売開始日・在庫は確認中です。</> : '販売開始日・在庫・納期は確認中です。'}<br />購入先は販売開始後にご案内します。</>}</p></div>
             <AmazonPurchaseLinks product={product} />
             {canReservePart(product) && <a className="gf-button" href="#gf-reservation">無料で仮予約する <span aria-hidden="true">↓</span></a>}
             <a className={hasAmazonOffers ? 'gf-text-link' : 'gf-button'} href={contactUrl}>{isOutdoor ? '購入について問い合わせる' : '適合・販売について問い合わせる'} <span aria-hidden="true">→</span></a>

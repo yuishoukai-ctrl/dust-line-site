@@ -7,6 +7,7 @@ import {
   getIssueReadLabel,
   getIssueDescription,
   issues,
+  issue02Announcement,
   journal,
 } from './member-content'
 import './offroad-magazine.css'
@@ -59,11 +60,10 @@ export default function OffroadMagazinePage({
   issue02Path = '/magazine/issue-02/',
 }) {
   const releasedIssues = issues.filter((issue) => issue.publicationStatus === 'published')
-  const plannedIssues = issues.filter((issue) => issue.publicationStatus !== 'published')
 
   useEffect(() => {
     const previousTitle = document.title
-    document.title = `${journal.title}｜オフロードバイク季刊誌`
+    document.title = `${journal.title}｜巻号一覧・オフロードバイク季刊誌`
     window.scrollTo(0, 0)
     return () => { document.title = previousTitle }
   }, [])
@@ -88,14 +88,15 @@ export default function OffroadMagazinePage({
           </p>
           <div className="magazine-hero__actions">
             <a className="magazine-button magazine-button--accent" href={firstIssue.readerPath}>{getIssueReadLabel(firstIssue)} <Arrow /></a>
+            <a className="magazine-text-link" href={issue02Path}>第2号の特集を見る <Arrow /></a>
             <a className="magazine-text-link" href={libraryPath}>会員ログイン <Arrow /></a>
           </div>
         </div>
-        <div className="magazine-hero__release" aria-label="創刊号の公開情報">
-          <small>{firstIssue.issueNumber} / 創刊号無料公開中</small>
-          <strong>{firstIssue.releaseDate}</strong>
-          <span>{getIssueDateLabel(firstIssue)}・{firstIssue.releaseDateLabel}</span>
-        </div>
+        <a className="magazine-hero__release" href={issue02Path}>
+          <small>第2号 / ユーラシア大陸横断。</small>
+          <strong>{issue02Announcement.releaseDate.replaceAll('-', '.')}</strong>
+          <span>発売　電子版 {issue02Announcement.priceLabel}（税込）</span>
+        </a>
         <p className="magazine-hero__word" aria-hidden="true">MAGAZINE</p>
       </header>
 
@@ -125,8 +126,8 @@ export default function OffroadMagazinePage({
         </dl>
         <div className="magazine-product-link reveal">
           <div>
-            <span>ISSUE 02 / PRODUCT INFORMATION</span>
-            <p>価格・販売方式・閲覧方法を公開しています。収録内容と公開日は編集中です。</p>
+            <span>ISSUE 02 / DUCATI DESERTX</span>
+            <p>特集「ユーラシア大陸横断。」　{issue02Announcement.releaseDateLabel}発売　電子版 {issue02Announcement.priceLabel}（税込）</p>
           </div>
           <a href={issue02Path}>第2号の商品情報を見る <Arrow /></a>
         </div>
@@ -136,15 +137,27 @@ export default function OffroadMagazinePage({
         <div className="magazine-catalog__inner">
           <header className="magazine-catalog__header reveal">
             <div className="magazine-section-label"><span>02</span><span>ISSUE ARCHIVE</span></div>
-            <h2 id="magazine-catalog-title">発行号と、<br />これからの一冊。</h2>
+            <h2 id="magazine-catalog-title">巻号一覧。</h2>
             <p>{journal.title}の発行号をここに記録します。発行元については<a href={journal.publisherPath}>運営会社情報</a>をご覧ください。</p>
           </header>
 
           <div className="magazine-catalog__group reveal">
-            <div className="magazine-catalog__group-heading">
-              <p>RELEASED ISSUES</p>
-              <h3>発行済み</h3>
-            </div>
+            <article className="magazine-issue-card">
+              <figure>
+                <img src={assetPath('magazine/issue-02/issue-02-cover-480.webp')} width="480" height="679" alt="DUST LINE第2号の表紙" loading="lazy" decoding="async" />
+              </figure>
+              <div className="magazine-issue-card__copy">
+                <p className="magazine-kicker">ISSUE 02 / 電子版 {issue02Announcement.priceLabel}（税込）</p>
+                <h3>DUST LINE 第2号</h3>
+                <p className="magazine-issue-card__subtitle">ユーラシア大陸横断。</p>
+                <dl><div><dt>発売日</dt><dd><time dateTime={issue02Announcement.releaseDate}>{issue02Announcement.releaseDateLabel}</time></dd></div></dl>
+                <p className="magazine-issue-card__description">decheeeeさんとDUCATI DesertXの旅。日本、韓国、ロシアを経て、モンゴルへ。</p>
+                <a className="magazine-button magazine-button--dark" href={issue02Path}>第2号の目次・購入案内 <Arrow /></a>
+              </div>
+            </article>
+          </div>
+          <div className="magazine-catalog__group reveal">
+            <div className="magazine-catalog__group-heading"><h3>無料公開中</h3></div>
             {releasedIssues.length === 0 ? (
               <p className="magazine-catalog__empty">現在、発行済みの号はありません。</p>
             ) : (
@@ -152,16 +165,6 @@ export default function OffroadMagazinePage({
                 {releasedIssues.map((issue) => <IssueCard key={issue.slug} issue={issue} assetPath={assetPath} />)}
               </div>
             )}
-          </div>
-
-          <div className="magazine-catalog__group reveal">
-            <div className="magazine-catalog__group-heading">
-              <p>PLANNED ISSUES</p>
-              <h3>公開予定</h3>
-            </div>
-            <div className="magazine-catalog__grid">
-              {plannedIssues.map((issue) => <IssueCard key={issue.slug} issue={issue} assetPath={assetPath} />)}
-            </div>
           </div>
         </div>
       </section>

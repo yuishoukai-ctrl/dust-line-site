@@ -1,6 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://dustline.jp/magazine/issue-02/</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://dustline.jp/contact/</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://dustline.jp/parts/guard-factory/djebel250-left-frame-guard/</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://dustline.jp/parts/guard-factory/wide-step-welding-plate/</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://dustline.jp/parts/guard-factory/stainless-fire-pit/</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
     <loc>https://dustline.jp/articles/djebel250-under-guard/</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -44,7 +64,7 @@
   </url>
   <url>
     <loc>https://dustline.jp/articles/djebel-250-guard-development/</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -116,7 +136,7 @@
   </url>
   <url>
     <loc>https://dustline.jp/</loc>
-    <lastmod>2026-08-06</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -134,41 +154,49 @@
   </url>
   <url>
     <loc>https://dustline.jp/parts/</loc>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dustline.jp/parts/guard-factory/djebel250-frame-guard/</loc>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dustline.jp/parts/guard-factory/djebel250-rear-master-cylinder-guard/</loc>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dustline.jp/parts/guard-factory/djebel250-under-guard/</loc>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dustline.jp/parts/guard-factory/f450gs-indicator-guard/</loc>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dustline.jp/parts/guard-factory/f450gs-rear-master-cylinder-guard/</loc>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dustline.jp/parts/guard-factory/f450gs-brake-hose-guard/</loc>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dustline.jp/parts/guard-factory/f450gs-radiator-guard/</loc>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -210,7 +238,7 @@
   </url>
   <url>
     <loc>https://dustline.jp/articles/ktm-990-adv-s/</loc>
-    <lastmod>2026-07-22</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -246,13 +274,13 @@
   </url>
   <url>
     <loc>https://dustline.jp/offroad-bike-magazine/</loc>
-    <lastmod>2026-08-06</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dustline.jp/paint/</loc>
-    <lastmod>2026-07-29</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

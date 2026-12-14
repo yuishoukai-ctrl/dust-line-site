@@ -43,6 +43,7 @@ export const issues = Object.freeze([
 export const firstIssue = issues[0]
 
 export const issue02Announcement = Object.freeze({
+  pageTitle: 'DUST LINE 第2号｜DUCATI DesertXでユーラシア大陸横断',
   releaseDate: '2026-12-25',
   releaseDateLabel: '2026年12月25日',
   priceLabel: '1,480円',

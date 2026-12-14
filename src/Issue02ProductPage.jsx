@@ -89,7 +89,7 @@ export default function Issue02ProductPage({
   const productSignupPath = authPath(signupPath, '/magazine/issue-02/')
   useEffect(() => {
     const previousTitle = document.title
-    document.title = 'DUST LINE 第2号｜DesertX・ユーラシア大陸横断'
+    document.title = issue02Announcement.pageTitle
     if (!window.location.hash) window.scrollTo(0, 0)
     return () => { document.title = previousTitle }
   }, [])
@@ -99,26 +99,31 @@ export default function Issue02ProductPage({
       <section className="issue-product__hero" aria-labelledby="issue-02-title">
         <figure className="issue-product__cover reveal">
           <img
-            src={assetPath('magazine/issue-02/desertx-cover-960.webp')}
-            srcSet={`${assetPath('magazine/issue-02/desertx-cover-480.webp')} 480w, ${assetPath('magazine/issue-02/desertx-cover-960.webp')} 960w, ${assetPath('magazine/issue-02/desertx-cover-1415.webp')} 1415w`}
-            sizes="(max-width: 780px) 88vw, 500px"
+            src={assetPath('magazine/issue-02/issue-02-cover-960.webp')}
+            srcSet={`${assetPath('magazine/issue-02/issue-02-cover-480.webp')} 480w, ${assetPath('magazine/issue-02/issue-02-cover-960.webp')} 960w, ${assetPath('magazine/issue-02/issue-02-cover-1415.webp')} 1415w`}
+            sizes="(max-width: 780px) 64vw, 500px"
             width="1415"
-            height="2000"
-            alt="DUST LINE第2号の制作中の表紙。decheeeeさんとDUCATI DesertX、ユーラシア大陸横断の見出し"
+            height="2001"
+            alt="DUST LINE第2号の表紙。decheeeeさんとDUCATI DesertX、ユーラシア大陸横断の見出し"
             fetchPriority="high"
           />
-          <figcaption>制作中の表紙。最終版は変更になる場合があります。写真：decheeee</figcaption>
+          <figcaption>表紙写真：decheeee</figcaption>
         </figure>
 
         <div className="issue-product__summary reveal">
-          <div className="issue-product__status"><span aria-hidden="true" />{saleOpen ? '第2号 / 発売中' : '第2号予告 / 発売日決定'}</div>
-          <p className="issue-product__eyebrow">ISSUE 02 / DIGITAL QUARTERLY</p>
+          <div className="issue-product__status"><span aria-hidden="true" />第2号 {saleOpen ? '発売中' : <time dateTime={issue02Announcement.releaseDate}>{issue02Announcement.releaseDateLabel}発売</time>}</div>
+          <p className="issue-product__eyebrow">電子版　{issue02Announcement.priceLabel}（税込）</p>
           <h1 id="issue-02-title">DUST LINE <span>ISSUE 02</span></h1>
           <p className="issue-product__lead">
             decheeeeさんとDUCATI DesertXでたどる、ユーラシア大陸横断。
             日本・韓国・ロシア・モンゴルの旅に加え、みちのくアドベンチャーラリーや「国を護るオートバイ」などを収録。
           </p>
-          <a className="issue-product__contents-link" href="#issue-02-contents">収録記事を見る <Arrow /></a>
+          <div className="issue-product__shortcuts">
+            <a className="issue-product__contents-link" href="#issue-02-contents">目次を見る <Arrow /></a>
+            {saleOpen
+              ? <a className="issue-product__contents-link" href="#issue-02-purchase">購入・閲覧へ <Arrow /></a>
+              : <a className="issue-product__contents-link" href={productSignupPath} onClick={() => trackAnalyticsEvent('signup_cta_click')}>無料会員登録 <Arrow /></a>}
+          </div>
 
           <dl className="issue-product__facts">
             <div><dt>販売価格</dt><dd><strong>{issue02Announcement.priceLabel}</strong><span>税込・日本円</span></dd></div>
@@ -127,9 +132,8 @@ export default function Issue02ProductPage({
             <div><dt>提供形式</dt><dd>デジタル雑誌<span>Webブラウザで閲覧</span></dd></div>
           </dl>
 
-          <div className="issue-product__actions">
+          <div className="issue-product__actions" id="issue-02-purchase">
             <IssueCheckout saleOpen={saleOpen} />
-            <a href={productSignupPath} onClick={() => trackAnalyticsEvent('signup_cta_click')}>無料会員登録 <Arrow /></a>
           </div>
           <p className="issue-product__purchase-note">
             {saleOpen ? '決済完了後、購入に使用した会員アカウントのマイライブラリから本誌を読めます。' : '販売は2026年12月25日午前0時（日本時間）からです。'}
@@ -213,7 +217,7 @@ export default function Issue02ProductPage({
             <p className="issue-product__feature-credit">撮影：石川大貴</p>
           </article>
         </div>
-        <p className="issue-product__preview-note">このほか、店舗広告・紹介記事の募集ページも掲載予定です。初回掲載は無料、2回目以降は有料となります。詳細は編集部へお問い合わせください。</p>
+        <p className="issue-product__preview-note">ショップ紹介　<a href="/shops/motorrad-shizuoka/">モトラッド静岡の店内と試乗のご案内を読む →</a></p>
       </section>
 
       <section className="issue-product__delivery" aria-labelledby="issue-02-delivery-title">

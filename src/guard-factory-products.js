@@ -315,6 +315,18 @@ export const guardFactoryProducts = [
   },
 ]
 
+export function productTitle(product) {
+  return product.slug === underGuardLaunch.slug
+    ? `${underGuardLaunch.model}用アンダーガード｜アルミ6mm・ガードファクトリー`
+    : `${product.name}｜Guard Factory｜DUST LINE Parts`
+}
+
+export function productStatus(product, reservable) {
+  if (product.amazonOffers?.length) return 'Amazonで販売中'
+  if (reservable) return '開発中・無料仮予約受付中'
+  return product.statusLabel || '販売準備中'
+}
+
 export const guardFactoryProductPath = (slug, basePath = '/') => `${basePath}parts/guard-factory/${slug}/`
 
 export const guardFactoryAmazonUrl = (asin) => `https://www.amazon.co.jp/dp/${asin}`

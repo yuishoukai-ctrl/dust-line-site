@@ -110,6 +110,26 @@
   stroke-width: 1.6;
 }
 
+.issue-product__shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.issue-product__status {
+  flex-wrap: wrap;
+  font-size: .82rem;
+  line-height: 1.5;
+  letter-spacing: .04em;
+}
+
+.issue-product__summary .issue-product__eyebrow {
+  color: #ffaf77;
+  font-size: 1rem;
+  letter-spacing: .04em;
+}
+
+#issue-02-purchase,
 #issue-02-contents {
   scroll-margin-top: 80px;
 }
@@ -488,15 +508,54 @@
   }
 
   .issue-product__hero {
-    padding-top: 108px;
+    padding-top: 88px;
+    gap: 28px;
   }
 
   .issue-product__cover {
-    width: min(76vw, 430px);
+    width: min(62vw, 320px);
   }
 
   .issue-product__summary {
     max-width: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .issue-product__cover img {
+    box-shadow: 8px 9px 0 rgba(241,90,36,.18);
+  }
+
+  .issue-product__cover figcaption {
+    margin-top: 15px;
+    text-align: right;
+  }
+
+  .issue-product__status {
+    align-self: flex-start;
+    margin-bottom: 10px;
+  }
+
+  .issue-product__summary .issue-product__eyebrow {
+    margin-bottom: 0;
+  }
+
+  .issue-product__shortcuts {
+    order: -1;
+    margin-bottom: 12px;
+  }
+
+  .issue-product__status,
+  .issue-product__summary .issue-product__eyebrow {
+    order: -2;
+  }
+
+  .issue-product__summary h1 {
+    margin-top: 12px;
+  }
+
+  .issue-product__lead {
+    margin-top: 20px;
   }
 
   .issue-product__steps {
@@ -532,12 +591,8 @@
     padding-left: 20px;
   }
 
-  .issue-product__cover {
-    width: min(88vw, 390px);
-  }
-
   .issue-product__summary h1 {
-    font-size: clamp(3.1rem, 16vw, 4.8rem);
+    font-size: clamp(2.6rem, 14vw, 4.5rem);
   }
 
   .issue-product__facts {

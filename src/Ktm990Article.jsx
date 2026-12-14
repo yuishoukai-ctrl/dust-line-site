@@ -60,7 +60,7 @@ export default function Ktm990Article({ assetPath }) {
 
   useEffect(() => {
     const previousTitle = document.title
-    document.title = 'KTM 990 ADVENTURE S｜12年乗って分かったダートで際立つLC8 | DUST LINE'
+    document.title = 'KTM 990 ADVENTURE S（2007年型）に12年乗って分かったこと｜DUST LINE'
     window.scrollTo(0, 0)
     return () => { document.title = previousTitle }
   }, [])

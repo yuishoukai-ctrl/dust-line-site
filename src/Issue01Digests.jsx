@@ -77,6 +77,9 @@ export default function Issue01DigestArticle({ article, assetPath, basePath = '/
             <p>出典：DUSTLINE創刊号 {issueRange(article)}。Web版の本文抜粋：{article.excerptPages.map((page) => `P${String(page).padStart(3, '0')}`).join('・')}。</p>
             <p>{article.credit}</p>
             {article.more && <a className="id-text-link" href={internalHref(basePath, article.more.href)}>{article.more.title}<span aria-hidden="true">→</span></a>}
+            {article.slug === 'djebel-250-guard-development' && (
+              <a className="id-text-link" href={internalHref(basePath, '/articles/djebel250-under-guard/')}>アルミ6mmアンダーガードの実走テスト・予約案内<span aria-hidden="true">→</span></a>
+            )}
           </footer>
         </div>
       </article>
