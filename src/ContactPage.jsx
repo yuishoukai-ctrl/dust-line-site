@@ -2,10 +2,12 @@ import { useRef, useState } from 'react'
 import { underGuardLaunch } from './djebel-under-guard'
 import { contactEndpoint, contactLimits, contactRecipient, contactTopics, isContactTopic } from './lib/contact'
 import './contact.css'
+import { membershipPath } from './lib/member-navigation'
 
 export default function ContactPage({ privacyPath }) {
   const params = new URLSearchParams(window.location.search)
   const requestedTopic = params.get('topic')
+  const [topic, setTopic] = useState(isContactTopic(requestedTopic) ? requestedTopic : '')
   const underGuardInquiry = requestedTopic === 'parts' && params.get('product') === underGuardLaunch.slug
   const paintInquiry = requestedTopic === 'parts' && !underGuardInquiry && params.get('service') === 'paint'
   const photoNote = '部品の写真は、当店からのメールに返信する際に添付してください。'
@@ -52,22 +54,27 @@ export default function ContactPage({ privacyPath }) {
       <div className="contact-page__inner">
         <header className="contact-page__header">
           <h1>お問い合わせ</h1>
-          <p>{underGuardInquiry
+          <p>{topic === 'membership'
+            ? (status === 'sent' ? '会員登録の解約・メール配信停止のご相談' : 'ログインできない方は、登録メールアドレスとご希望の手続きをお知らせください。パスワードや認証コードは不要です。')
+            : underGuardInquiry
             ? 'ジェベル250用アンダーガードの予約・適合についてご相談いただけます。'
             : paintInquiry ? '塗装のお見積もりを承ります。' + (status === 'sent' ? '' : photoNote)
             : '雑誌の購入・閲覧、広告、パーツや塗装についてご相談いただけます。'}</p>
+          {status !== 'sent' && (!topic || topic === 'membership') && (
+            <p><a href={membershipPath}>マイライブラリでメール配信を停止・退会を申請する</a></p>
+          )}
         </header>
         {status === 'sent' ? (
           <div className="contact-page__receipt" role="status">
             <h2>お問い合わせを受け付けました</h2>
             <p>ご入力いただいたメールアドレスに返信します。</p>
-            {paintInquiry && <p>{photoNote}</p>}
+            {paintInquiry && topic === 'parts' && <p>{photoNote}</p>}
           </div>
         ) : (
           <form className="contact-form" action={contactEndpoint} method="post" onSubmit={submit} aria-busy={status === 'sending'}>
             <label>
               <span>お問い合わせの種類</span>
-              <select name="topic" required defaultValue={isContactTopic(requestedTopic) ? requestedTopic : ''}>
+              <select name="topic" required value={topic} onChange={event => setTopic(event.target.value)}>
                 <option value="" disabled>選択してください</option>
                 {Object.entries(contactTopics).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>

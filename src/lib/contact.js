@@ -4,6 +4,7 @@ export const contactEndpoint = '/api/contact'
 
 export const contactTopics = {
   magazine: '雑誌の購入・閲覧',
+  membership: '会員登録の解約・メール配信停止',
   advertising: '広告・掲載',
   parts: 'パーツ・塗装',
   other: 'その他',

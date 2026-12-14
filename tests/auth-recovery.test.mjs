@@ -283,6 +283,7 @@ test('actual signup and login markup always exposes verification recovery withou
     './lib/member-navigation': memberNavigation,
     './lib/issue-reader': { loadIssuePdf: () => {} },
     './PdfMagazineViewer': { default: () => null },
+    './MembershipSettings': { default: () => null },
     './member-pages.css': {},
     './IssueCheckout': { issuePaymentsEnabled: false },
     './lib/issue-checkout': issueCheckout,

@@ -62,7 +62,8 @@ export async function contactRequest(request, env) {
       to: contactRecipient,
       replyTo: email,
       subject: '[DUST LINE] ' + contactTopics[topic],
-      text: ['お問い合わせの種類：' + contactTopics[topic], '返信先：' + email,
+      text: [...(topic === 'membership' ? ['編集部用：返信先は入力情報です。退会処理の前に会員情報と申請記録を照合してください。', ''] : []),
+        'お問い合わせの種類：' + contactTopics[topic], '返信先：' + email,
         'お名前・会社名：' + (name || '未記入'), '', message].join('\n'),
     })
     return reply(200, true)
