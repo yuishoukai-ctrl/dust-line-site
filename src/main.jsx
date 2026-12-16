@@ -449,7 +449,7 @@ function EditorialTeam({ page = false }) {
             </figure>
             <dl className="editorial-profile__details">
               <div><dt>バイク歴</dt><dd>16年（2026年10月時点）</dd></div>
-              <div><dt>ラリー参加車両</dt><dd>DR250S</dd></div>
+              <div><dt>愛車</dt><dd>R1250GS、その他多数</dd></div>
               <div><dt>DUST LINEでの担当</dt><dd>カメラマン（取材・ラリー撮影）</dd></div>
               <div>
                 <dt>撮影記事</dt>
