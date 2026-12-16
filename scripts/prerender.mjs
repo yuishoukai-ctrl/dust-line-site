@@ -160,7 +160,7 @@ const routes = [
     path: '/company/',
     source: '/?page=company',
     title: 'DUST LINEについて｜編集部・運営情報',
-    description: 'アドベンチャーバイクWEBマガジン「DUST LINE」の編集方針と、編集長・副編集長のプロフィールを紹介します。',
+    description: 'アドベンチャーバイクWEBマガジン「DUST LINE」の編集長、副編集長、テストライダー、カメラマンのプロフィールと運営情報を紹介します。',
     image: '/og.png',
     imageAlt: 'DUST LINE編集部の運営情報',
     schemaType: 'AboutPage',

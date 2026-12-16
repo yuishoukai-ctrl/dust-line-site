@@ -231,6 +231,16 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .editorial-profile__body { display: grid; grid-template-columns: minmax(160px, .36fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 52px); align-items: start; }
 .editorial-profile__portrait { width: 100%; margin: 0; overflow: hidden; border: 1px solid rgba(21,23,25,.16); background: #d9d4c8; }
 .editorial-profile__portrait img { display: block; width: 100%; height: auto; }
+.editorial-profile--photographer { scroll-margin-top: 80px; }
+.editorial-profile__work { margin: 0; }
+.editorial-profile__work img { display: block; width: 100%; height: auto; }
+.editorial-profile__work figcaption { margin-top: 10px; font-size: .74rem; line-height: 1.7; color: rgba(21,23,25,.72); text-wrap: balance; }
+.editorial-profile__details a { display: block; width: fit-content; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+.editorial-profile__details a + a { margin-top: 8px; }
+@media (min-width: 701px) {
+  .editorial-profile--photographer .editorial-profile__body { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 28px; }
+  .editorial-profile--photographer .editorial-profile__details > div { grid-template-columns: 1fr; gap: 4px; padding: 10px 0; }
+}
 .editorial-profile__header { display: flex; gap: 24px; align-items: baseline; justify-content: space-between; padding-bottom: 24px; }
 .editorial-profile__header p { margin: 0; font: 800 .6rem/1 var(--display); letter-spacing: .18em; color: rgba(21,23,25,.48); }
 .editorial-profile__header h3 { margin: 0; font: 900 clamp(1.55rem, 2.6vw, 2.65rem)/1.1 var(--display); letter-spacing: -.035em; text-align: right; }
