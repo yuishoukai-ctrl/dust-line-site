@@ -4,7 +4,17 @@ const maxBodyBytes = 16_384
 const emailPattern = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/
 
 function reply(status, ok = false, headers = {}) {
-  return Response.json({ ok }, { status, headers: { 'Cache-Control': 'no-store', ...headers } })
+  // Static asset rules in _headers do not cover Worker responses.
+  return Response.json({ ok }, { status, headers: {
+    'Cache-Control': 'no-store',
+    'Strict-Transport-Security': 'max-age=86400',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    'Content-Security-Policy': "default-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+    ...headers,
+  } })
 }
 
 async function readSubmission(request) {

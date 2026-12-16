@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { isSupabaseConfigured, supabase } from './lib/supabaseClient'
 import { trackAnalyticsEvent } from './lib/analytics'
 import { runAuthAction } from './lib/authAction'
+import { isRecoveryPage, isRecoverySession, changeRecoveredPassword } from './lib/passwordRecovery'
 import {
   clearVerificationEmail,
   getVerificationEmail,
@@ -41,6 +42,7 @@ function Arrow() {
 
 function useAuthSession() {
   const [session, setSession] = useState(null)
+  const [recovering, setRecovering] = useState(false)
   const [loading, setLoading] = useState(isSupabaseConfigured)
 
   useEffect(() => {
@@ -50,18 +52,22 @@ function useAuthSession() {
     }
 
     let active = true
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!active) return
-      if (!error) setSession(data.session ?? null)
+    const applySession = nextSession => {
+      setSession(nextSession)
+      setRecovering(isRecoverySession(supabase, nextSession))
       setLoading(false)
+    }
+    let receivedEvent = false
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (active && !receivedEvent) applySession(error ? null : data.session ?? null)
     }).catch(() => {
       if (active) setLoading(false)
     })
 
     const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!active) return
-      setSession(nextSession)
-      setLoading(false)
+      receivedEvent = true
+      applySession(nextSession)
     })
 
     return () => {
@@ -70,7 +76,7 @@ function useAuthSession() {
     }
   }, [])
 
-  return { session, loading }
+  return { session, loading, recovering }
 }
 
 function SetupNotice() {
@@ -422,27 +428,31 @@ function VerifyPage({ session }) {
   )
 }
 
-function ResetPasswordPage({ session }) {
+function ResetPasswordPage({ session, recovering }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [passwordConfirm, setPasswordConfirm] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [message, setMessage] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
-  const recoveryMode = session && new URLSearchParams(window.location.search).get('recovery') === '1'
+  const [updated, setUpdated] = useState(false)
+  const recoveryMode = recovering && isRecoverySession(supabase, session)
 
   const requestReset = async (event) => {
     event.preventDefault()
     setSubmitting(true)
     setErrorMessage('')
     const redirectTo = `${window.location.origin}/account/reset-password/?recovery=1`
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo })
-    setSubmitting(false)
-    if (error) {
+    setMessage('')
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo })
+      if (error) throw error
+      setMessage('該当するアカウントがある場合、パスワード再設定メールを送信しました。')
+    } catch {
       setErrorMessage('再設定メールを送信できませんでした。時間を置いて再度お試しください。')
-      return
+    } finally {
+      setSubmitting(false)
     }
-    setMessage('該当するアカウントがある場合、パスワード再設定メールを送信しました。')
   }
 
   const updatePassword = async (event) => {
@@ -457,22 +467,25 @@ function ResetPasswordPage({ session }) {
       return
     }
     setSubmitting(true)
-    const { error } = await supabase.auth.updateUser({ password })
-    setSubmitting(false)
-    if (error) {
+    try {
+      await changeRecoveredPassword(supabase, session, password)
+      setUpdated(true)
+    } catch {
       setErrorMessage('パスワードを更新できませんでした。再設定メールからもう一度お試しください。')
-      return
+    } finally {
+      setPassword('')
+      setPasswordConfirm('')
+      setSubmitting(false)
     }
-    setMessage('パスワードを更新しました。')
-    setPassword('')
-    setPasswordConfirm('')
   }
 
   return (
     <section className="member-panel" aria-labelledby="reset-title">
       <p className="member-kicker">RESET PASSWORD</p>
       <h2 id="reset-title">パスワード再設定</h2>
-      {recoveryMode ? (
+      {updated ? (
+        <p className="member-message member-message--success" role="status">パスワードを更新しました。</p>
+      ) : recoveryMode ? (
         <form className="member-form" onSubmit={updatePassword}>
           <label>
             <span>新しいパスワード <small>12文字以上</small></span>
@@ -488,6 +501,7 @@ function ResetPasswordPage({ session }) {
         </form>
       ) : (
         <form className="member-form" onSubmit={requestReset}>
+          {isRecoveryPage(window.location) && !message && !submitting && <p>リンクを確認できませんでした。再設定メールをもう一度お取り寄せください。</p>}
           <p>登録したメールアドレスへ再設定リンクを送信します。</p>
           <label>
             <span>メールアドレス</span>
@@ -683,7 +697,7 @@ export default function MemberPage({ view, assetPath, issueSlug }) {
   const [paidIssue, setPaidIssue] = useState(null)
   const [paidIssueLoading, setPaidIssueLoading] = useState(view === 'issue' && !staticIssue && Boolean(supabase))
   const issue = staticIssue ?? (paidIssue?.slug === issueSlug ? paidIssue : null)
-  const { session, loading } = useAuthSession()
+  const { session, loading, recovering } = useAuthSession()
 
   useEffect(() => {
     if (view !== 'issue' || staticIssue || !supabase) return undefined
@@ -710,7 +724,7 @@ export default function MemberPage({ view, assetPath, issueSlug }) {
   else if (view === 'signup') content = <SignupPage session={session} />
   else if (view === 'login') content = <LoginPage session={session} />
   else if (view === 'verify') content = <VerifyPage session={session} />
-  else if (view === 'reset') content = <ResetPasswordPage session={session} />
+  else if (view === 'reset') content = <ResetPasswordPage session={session} recovering={recovering} />
   else if (settings) content = <MembershipSettings key={session?.user?.id} client={supabase} user={session?.user} />
   else if (view === 'library') content = <LibraryPage session={session} assetPath={assetPath} />
   else content = <IssueReaderPage session={session} issue={issue} />

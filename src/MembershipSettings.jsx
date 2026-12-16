@@ -112,7 +112,7 @@ export default function MembershipSettings({ client, user }) {
               </div>
               <form className="membership__section" onSubmit={event => { event.preventDefault(); run('withdraw') }}>
                 <h3>退会（会員登録の解約）</h3>
-                <p>退会するとマイライブラリを利用できなくなり、購入済みの号も読めなくなります。</p>
+                <p>申請後、編集部が退会手続きを行います。退会が完了するとマイライブラリを利用できなくなり、購入済みの号も読めなくなります。</p>
                 <p>会員登録は無料で、自動更新や継続課金はありません。購入の取り消しや返金については<a href="/refund-policy/">返金・キャンセルポリシー</a>をご覧ください。</p>
                 <label className="member-check"><input type="checkbox" required checked={accepted} onChange={event => setAccepted(event.target.checked)} disabled={!!busy} />退会後は購入済みの号も読めなくなることを確認しました。</label>
                 <button className="member-button" type="submit" disabled={!!busy || !accepted}>{busy === 'withdraw' ? '申請中…' : '退会を申請する'}</button>

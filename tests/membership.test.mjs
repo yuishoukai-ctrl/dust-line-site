@@ -98,6 +98,22 @@ test('a stale tab cannot write to another account', async t => {
   assert.deepEqual([writes, alerts], [[], []])
 })
 
+test('a second tab reuses an open request without touching purchases or sending another alert', async t => {
+  const { client, writes, alerts } = fixture(t, { request: pending })
+  const result = await requestWithdrawal(client, id)
+  assert.deepEqual(result, { request: pending, preferences: notificationsOff, notified: null })
+  assert.deepEqual(writes, [{ table: 'profiles', payload: notificationsOff }])
+  assert.deepEqual(alerts, [])
+})
+
+test('concurrent withdrawals keep one receipt and never delete the account or its entitlements', async t => {
+  const { client, writes, alerts } = fixture(t)
+  const results = await Promise.all([requestWithdrawal(client, id), requestWithdrawal(client, id)])
+  assert.deepEqual(results.map(result => result.request), [pending, pending])
+  assert.equal(alerts.length, 1)
+  assert.ok(writes.every(({ table }) => ['account_deletion_requests', 'profiles'].includes(table)))
+})
+
 test('denied insert never reports acceptance or changes preferences', async t => {
   const { client, writes, alerts } = fixture(t, { deny: true })
   await assert.rejects(requestWithdrawal(client, id))
