@@ -151,6 +151,11 @@
 
 .parts-hero__media img { height: 100%; object-fit: contain; }
 .parts-hero__development-link { display: flex; width: fit-content; gap: 16px; min-height: 44px; margin-top: 14px; font-size: .8rem; }
+.parts-prototype { display: flex; align-items: center; gap: clamp(12px, 3vw, 40px); padding: 24px clamp(16px, 5vw, 80px); background: white; color: #161819; font-size: clamp(.95rem, 2vw, 1.6rem); font-weight: 800; }
+.parts-prototype img { width: clamp(66px, 18vw, 200px); height: auto; }
+.parts-prototype small { display: block; margin-bottom: .6em; color: #9a3916; font-size: clamp(.67rem, 1.2vw, .84rem); }
+.parts-prototype .parts-arrow { margin-left: auto; }
+.parts-prototype:hover { color: #9a3916; }
 .parts-hero__media figcaption,
 .parts-craft__media figcaption {
   position: absolute;

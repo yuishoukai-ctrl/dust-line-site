@@ -33,7 +33,7 @@ export function UnderGuardTeaser({ assetPath, articlePath }) {
   )
 }
 
-export default function DjebelUnderGuardArticle({ assetPath, contactUrl, productPath }) {
+export default function DjebelUnderGuardArticle({ assetPath, contactUrl, productPath, brandPath }) {
   return (
     <main id="main" className="under-guard-article">
       <article>
@@ -96,6 +96,7 @@ export default function DjebelUnderGuardArticle({ assetPath, contactUrl, product
             <div className="under-guard-article__actions">
               <a className="button under-guard-article__button" href={contactUrl}>予約・適合について問い合わせる</a>
               <a className="under-guard-article__text-link" href={productPath}>製品情報を見る <span aria-hidden="true">→</span></a>
+              <a className="under-guard-article__text-link" href={brandPath}>ガードファクトリーとは？ <span aria-hidden="true">→</span></a>
             </div>
           </section>
         </div>

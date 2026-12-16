@@ -62,6 +62,7 @@ export default function PartsPage({ assetPath, basePath, contactUrl, officialXUr
           </p>
           <a className="parts-button parts-button--accent" href="#parts-models">車種・用途から選ぶ <PartsArrow /></a>
           <a className="parts-text-link parts-hero__development-link" href="#lineup">BMW F 450 GSの4商品を見る <PartsArrow /></a>
+          <a className="parts-text-link parts-hero__development-link" href={`${basePath}guard-factory/`}>ガードファクトリーとは？ <PartsArrow /></a>
         </div>
 
         <figure className="parts-hero__media reveal">
@@ -88,6 +89,12 @@ export default function PartsPage({ assetPath, basePath, contactUrl, officialXUr
         <GuardFactoryLineup assetPath={assetPath} basePath={basePath} collection="fabrication" />
         <GuardFactoryLineup assetPath={assetPath} basePath={basePath} collection="outdoor" />
       </section>
+
+      <a className="parts-prototype" href={`${basePath}guard-factory/#rod-stand`}>
+        <img src={assetPath('parts/guard-factory/rod-stand-prototype.webp')} width="1840" height="1376" alt="" loading="lazy" />
+        <span><small>ガードファクトリー　開発中</small>6本用ロッドスタンド</span>
+        <PartsArrow />
+      </a>
 
       <section className="parts-notice" aria-labelledby="parts-notice-title">
         <div className="parts-notice__title reveal">
