@@ -205,7 +205,7 @@ export default function Issue02ProductPage({
             <p>客室、朝食やレストラン、料金条件と各地の店舗。提供写真と日本地図でホテルの特徴を紹介し、公式サイトへアクセスできるQRコードも掲載します。</p>
             <a className="issue-product__feature-link" href={hotelAzPath}>HOTEL AZのWeb紹介を読む <Arrow /></a>
           </article>
-          <article className="reveal">
+          <article className="reveal" id="issue-02-jsdf">
             <FeaturePhoto
               src={assetPath('magazine/issue-02/jsdf-klx250.webp')}
               alt="取材時に撮影した陸上自衛隊のKLX250の全景"

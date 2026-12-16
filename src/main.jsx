@@ -381,6 +381,8 @@ function EditorialTeam({ page = false }) {
             <figure className="editorial-profile__portrait">
               <img
                 src={assetPath('editorial-koike-junior.jpg')}
+                width="339"
+                height="714"
                 alt="林道でアドベンチャーバイクに乗る副編集長の小池将史"
                 loading="lazy"
                 decoding="async"
@@ -411,6 +413,8 @@ function EditorialTeam({ page = false }) {
             <figure className="editorial-profile__portrait">
               <img
                 src={assetPath('editorial-muramatsu-d.jpg')}
+                width="313"
+                height="558"
                 alt="アドベンチャーバイクで走るテストライダーの村松大"
                 loading="lazy"
                 decoding="async"
@@ -425,6 +429,38 @@ function EditorialTeam({ page = false }) {
             </dl>
           </div>
         </article>
+
+        <article className="editorial-profile editorial-profile--photographer" id="photographer">
+          <header className="editorial-profile__header">
+            <p>PHOTOGRAPHER</p>
+            <h3>石川 大貴</h3>
+          </header>
+          <div className="editorial-profile__body">
+            <figure className="editorial-profile__work">
+              <img
+                src={assetPath('michinoku-rally/12-640.webp')}
+                width="640"
+                height="480"
+                alt="夕暮れの山を背に並ぶ、みちのくアドベンチャーラリーの参加車両"
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>みちのくの夕暮れ　撮影：石川大貴</figcaption>
+            </figure>
+            <dl className="editorial-profile__details">
+              <div><dt>バイク歴</dt><dd>16年（2026年10月時点）</dd></div>
+              <div><dt>ラリー参加車両</dt><dd>DR250S</dd></div>
+              <div><dt>DUST LINEでの担当</dt><dd>カメラマン（取材・ラリー撮影）</dd></div>
+              <div>
+                <dt>撮影記事</dt>
+                <dd>
+                  <a href={`${homePath}articles/michinoku-adventure-rally/`}>みちのくアドベンチャーラリー</a>
+                  <a href={`${issue02ProductPagePath}#issue-02-jsdf`}>国を護るオートバイ（第2号紹介）</a>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </article>
       </div>
     </div>
   )
@@ -434,7 +470,7 @@ function CompanyPage() {
   useEffect(() => {
     const previousTitle = document.title
     document.title = '運営情報 | DUST LINE'
-    window.scrollTo(0, 0)
+    if (!window.location.hash) window.scrollTo(0, 0)
     return () => { document.title = previousTitle }
   }, [])
 
@@ -448,7 +484,7 @@ function CompanyPage() {
           <div className="company-page__hero-inner reveal">
             <p className="eyebrow">DUST LINE / COMPANY PROFILE</p>
             <h1>運営情報</h1>
-            <p>DUST LINEを発行・運営する事業者の基本情報をご案内します。</p>
+            <p>DUST LINEをつくる編集部メンバーと、発行・運営する事業者を紹介します。</p>
           </div>
           <div className="company-page__index" aria-hidden="true"><span>DL</span><span>INFO</span><span>JPN</span></div>
         </section>
