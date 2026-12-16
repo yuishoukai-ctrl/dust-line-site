@@ -6,6 +6,7 @@ import Ktm990Article from './Ktm990Article'
 import MachineFileArticle from './MachineFileArticle'
 import PaintPricePage from './PaintPricePage'
 import PartsPage from './PartsPage'
+import GuardFactoryStory from './GuardFactoryStory'
 import GuardFactoryProductPage from './GuardFactoryProducts'
 import DjebelUnderGuardArticle, { UnderGuardTeaser } from './DjebelUnderGuardArticle'
 import { underGuardLaunch } from './djebel-under-guard'
@@ -49,6 +50,7 @@ const travelPagePath = `${homePath}travel/`
 const buildPagePath = `${homePath}build/`
 const garagePagePath = `${homePath}garage/`
 const partsPagePath = `${homePath}parts/`
+const guardFactoryPath = `${homePath}guard-factory/`
 const shopsPagePath = `${homePath}shops/`
 const paintPagePath = `${homePath}paint/`
 const magazinePagePath = `${homePath}offroad-bike-magazine/`
@@ -353,6 +355,7 @@ function EditorialTeam({ page = false }) {
           </header>
           <dl className="editorial-profile__details">
             <div><dt>バイク歴</dt><dd>17年</dd></div>
+            <div><dt>愛車</dt><dd>BMW F 450 GS</dd></div>
             <div><dt>得意分野</dt><dd>車両整備、溶接、塗装、研磨</dd></div>
             <div><dt>DUST LINEでの担当</dt><dd>記事制作、車両製作、塗装、溶接</dd></div>
             <div>
@@ -766,6 +769,7 @@ function GarageServices() {
         <div className="home-garage__links">
           <a href={`${partsPagePath}#guard-factory`}>ジェベル250 <ArrowIcon /></a>
           <a href={`${partsPagePath}#lineup`}>BMW F 450 GS <ArrowIcon /></a>
+          <a href={guardFactoryPath}>ガードファクトリーとは？ <ArrowIcon /></a>
         </div>
         <a className="button" href={partsPagePath}>全製品を見る <ArrowIcon /></a>
       </div>
@@ -1313,6 +1317,7 @@ function App() {
       <DjebelUnderGuardArticle
         assetPath={assetPath}
         contactUrl={underGuardContactUrl}
+        brandPath={guardFactoryPath}
         productPath={guardFactoryProductPath(underGuardLaunch.slug, homePath)}
       />
       <Footer currentPage="parts" />
@@ -1363,6 +1368,7 @@ function App() {
     '/magazine/issue-02/': 'issue-02-product',
     '/news/issue-01-release-delay/': 'issue-01-delay',
     '/parts/': 'parts',
+    '/guard-factory/': 'guard-factory',
     '/shops/': 'shops',
     '/shops/motorrad-shizuoka/': 'shop-motorrad-shizuoka',
     '/shops/hotel-az/': 'shop-hotel-az',
@@ -1413,6 +1419,22 @@ function App() {
           officialXUrl={officialXUrl}
         />
         <Footer currentPage="issue-01-delay" />
+      </>
+    )
+  }
+  if (page === 'guard-factory') {
+    return (
+      <>
+        <a className="skip-link" href="#main">本文へ移動</a>
+        <Header currentPage="parts" />
+        <GuardFactoryStory
+          assetPath={assetPath}
+          partsPath={partsPagePath}
+          articlePath={underGuardArticlePath}
+          worldTripPath={`${homePath}articles/world-trip/`}
+          requestUrl={`${partsContactUrl}&service=development`}
+        />
+        <Footer currentPage="parts" />
       </>
     )
   }

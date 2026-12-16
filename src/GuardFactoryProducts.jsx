@@ -136,6 +136,7 @@ export default function GuardFactoryProductPage({ slug, assetPath, basePath, con
           <ProductGallery key={product.slug} product={product} assetPath={assetPath} />
           <div className="gf-product-copy">
             <GuardFactoryLogo assetPath={assetPath} />
+            <a className="gf-text-link gf-story-link" href={`${basePath}guard-factory/`}>ガードファクトリーとは？ <span aria-hidden="true">→</span></a>
             <p className="gf-eyebrow">{product.category}</p>
             <h1 id="gf-product-title"><span className="gf-product-model">{product.modelLabel} </span>{product.headingParts.map((term) => <span className="gf-product-term" key={term}>{term}</span>)}</h1>
             <p className="gf-product-copy__summary">{product.summary}</p>

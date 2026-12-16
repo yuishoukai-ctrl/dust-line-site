@@ -10,6 +10,7 @@ export default function ContactPage({ privacyPath }) {
   const [topic, setTopic] = useState(isContactTopic(requestedTopic) ? requestedTopic : '')
   const underGuardInquiry = requestedTopic === 'parts' && params.get('product') === underGuardLaunch.slug
   const paintInquiry = requestedTopic === 'parts' && !underGuardInquiry && params.get('service') === 'paint'
+  const developmentInquiry = requestedTopic === 'parts' && !underGuardInquiry && params.get('service') === 'development'
   const photoNote = '部品の写真は、当店からのメールに返信する際に添付してください。'
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
@@ -59,6 +60,7 @@ export default function ContactPage({ privacyPath }) {
             : underGuardInquiry
             ? 'ジェベル250用アンダーガードの予約・適合についてご相談いただけます。'
             : paintInquiry ? '塗装のお見積もりを承ります。' + (status === 'sent' ? '' : photoNote)
+            : developmentInquiry && topic === 'parts' ? 'ガードファクトリーへの開発リクエストを受け付けています。'
             : '雑誌の購入・閲覧、広告、パーツや塗装についてご相談いただけます。'}</p>
           {status !== 'sent' && (!topic || topic === 'membership') && (
             <p><a href={membershipPath}>マイライブラリでメール配信を停止・退会を申請する</a></p>
@@ -95,6 +97,7 @@ export default function ContactPage({ privacyPath }) {
                 maxLength={contactLimits.message}
                 defaultValue={underGuardInquiry
                   ? 'ジェベル250用アンダーガードの予約相談\n車両の型式：\n希望数量：'
+                  : developmentInquiry ? 'ガードファクトリーへの開発リクエスト\n車種・年式：\nどんな場面で困ったか：\n欲しいパーツ：'
                   : paintInquiry ? '塗装の見積もり相談\n車種：\n部品名・点数：\n材質・状態：\n希望色・仕上げ：\n希望納期：' : undefined}
                 required
               />

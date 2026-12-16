@@ -177,6 +177,24 @@ const routes = [
     expectedText: '公式ショップ',
   },
   {
+    path: '/guard-factory/',
+    source: '/?page=guard-factory',
+    title: 'ガードファクトリーとは？｜オフロードパーツ専門ブランド｜DUST LINE',
+    description: '世界一周の準備でKLR650のガードを作ったことから始まった、DUST LINE編集長と副編集長のオフロードパーツ専門ブランド。ジェベル250用アンダーガードの開発や、かつて販売したBMW R 1300 GS用アーマープレートを実車写真で紹介します。',
+    image: '/images/parts/guard-factory/djebel250-frame-detail-1280.webp',
+    imageAlt: 'ガードファクトリーのロゴが入ったジェベル250用フレームガード',
+    schemaType: 'AboutPage',
+    mainEntity: {
+      '@type': 'Brand',
+      name: 'Guard Factory',
+      alternateName: 'ガードファクトリー',
+      logo: `${siteOrigin}/images/parts/guard-factory/guard-factory-logo.webp`,
+      slogan: '欲しいパーツがない。だから、自分たちで作る。',
+    },
+    expectedText: '欲しいパーツがない。',
+    modifiedDate: '2026-12-16',
+  },
+  {
     path: '/parts/',
     source: '/?page=parts',
     title: 'Guard Factory・オリジナル部品｜DUST LINE Parts',
@@ -768,6 +786,7 @@ const pageSchema = (route) => {
       name: route.title,
       description: route.description,
       isPartOf: { '@id': `${siteOrigin}/#website` },
+      ...(route.mainEntity ? { mainEntity: route.mainEntity } : {}),
       primaryImageOfPage: { '@type': 'ImageObject', url: image },
       inLanguage: 'ja-JP',
     })
