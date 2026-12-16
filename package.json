@@ -19,12 +19,12 @@
     "pdfjs-dist": "6.3.289",
     "react": "latest",
     "react-dom": "latest",
-    "vite": "latest"
+    "vite": "8.4.4"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.8",
     "stripe": "23.0.0",
-    "wrangler": "4.148.0"
+    "wrangler": "4.174.0"
   },
   "overrides": {
     "sharp": "0.35.5",

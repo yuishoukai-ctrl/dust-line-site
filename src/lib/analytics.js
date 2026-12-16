@@ -41,6 +41,7 @@ const writeConsent = (value) => {
 const loadAnalytics = () => {
   try {
     if (!hasValidMeasurementId || readConsent() !== 'granted' || analyticsLoaded || typeof document === 'undefined') return false
+    if (/^\/account\/(reset-password|verify)\/?$/.test(window.location?.pathname)) return false
 
     window.dataLayer = window.dataLayer || []
     window.gtag = window.gtag || function gtag() {

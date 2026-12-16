@@ -63,6 +63,12 @@ async function alertEditors(email, requestId) {
 
 export async function requestWithdrawal(client, id) {
   const user = await currentMember(client, id)
+  // A second tab may already have filed this request. Do not submit it again.
+  const existing = await openRequest(client, id)
+  if (existing) {
+    const preferences = await updatePreferences(client, id, notificationsOff).catch(() => null)
+    return { request: existing, preferences, notified: null }
+  }
   // Only user_id is writable. The database supplies status and timestamps and
   // enforces one open request per member, including simultaneous submissions.
   let request

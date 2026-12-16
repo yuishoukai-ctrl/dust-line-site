@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import * as jsxRuntime from 'react/jsx-runtime'
 import { transformWithOxc } from 'vite'
 import * as authAction from '../src/lib/authAction.js'
+import * as passwordRecovery from '../src/lib/passwordRecovery.js'
 import * as verificationEmail from '../src/lib/verificationEmail.js'
 import * as memberContent from '../src/member-content.js'
 import * as memberNavigation from '../src/lib/member-navigation.js'
@@ -166,6 +167,17 @@ async function loadAnalytics({ consent = 'granted', gtag, storageThrows = false,
   return { analytics: module.namespace, calls, scripts, window }
 }
 
+test('link confirmation and password recovery never load the analytics script', async () => {
+  for (const pathname of ['/account/verify/', '/account/reset-password/']) {
+    const fixture = await loadAnalytics()
+    fixture.window.location = { pathname }
+    assert.equal(fixture.analytics.initializeAnalytics(), false)
+    assert.equal(fixture.analytics.trackAnalyticsEvent('signup_verify_success'), false)
+    assert.deepEqual(fixture.scripts, [])
+    assert.deepEqual(fixture.calls, [])
+  }
+})
+
 for (const consent of [null, 'denied']) {
   test(`analytics: ${consent} consent does not initialize or send events`, async () => {
     const fixture = await loadAnalytics({ consent })
@@ -278,6 +290,7 @@ test('actual signup and login markup always exposes verification recovery withou
     './lib/supabaseClient': { isSupabaseConfigured: true, supabase: null },
     './lib/analytics': { trackAnalyticsEvent: () => false },
     './lib/authAction': authAction,
+    './lib/passwordRecovery': passwordRecovery,
     './lib/verificationEmail': { ...verificationEmail, getVerificationEmail: () => '' },
     './member-content': memberContent,
     './lib/member-navigation': memberNavigation,
