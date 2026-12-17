@@ -6,9 +6,8 @@ import { renderBufferedPages } from './lib/pdf-canvas-buffer.js'
 
 const pdfAssetRoot = '/pdfjs/6.3.289/'
 
-// The PDF stays between this browser and the original private Storage URL.
-// No external viewer/proxy receives the signed URL or the magazine.
-export default function PdfMagazineViewer({ url, title }) {
+// The viewer receives a signed Storage URL or a local PDF, never an auth token.
+export default function PdfMagazineViewer({ source, title }) {
   const hostRef = useRef(null)
   const canvasRef = useRef(null)
   const surfaceRef = useRef(null)
@@ -81,8 +80,10 @@ export default function PdfMagazineViewer({ url, title }) {
         const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
         if (!active) return
         pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
+        const input = source instanceof Blob ? { data: await source.arrayBuffer() } : { url: source }
+        if (!active) return
         task = pdfjs.getDocument({
-          url,
+          ...input,
           // Once loaded, later page turns never request an expired signed URL.
           // Rasterize only the current page or spread.
           disableRange: true,
@@ -117,7 +118,7 @@ export default function PdfMagazineViewer({ url, title }) {
       clearTimeout(timeout)
       task?.destroy().catch(() => {})
     }
-  }, [url])
+  }, [source])
 
   useEffect(() => {
     const host = hostRef.current

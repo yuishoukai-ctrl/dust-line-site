@@ -1,4 +1,5 @@
 import { contactEndpoint, contactLimits, contactRecipient, contactSender, contactTopics, isContactTopic } from '../src/lib/contact.js'
+import { readerRequest } from './reader.mjs'
 
 const maxBodyBytes = 16_384
 const emailPattern = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/
@@ -85,6 +86,7 @@ export async function contactRequest(request, env) {
 export default {
   fetch(request, env) {
     const { pathname } = new URL(request.url)
+    if (pathname.startsWith('/api/reader/')) return readerRequest(request, env)
     return pathname === contactEndpoint ? contactRequest(request, env) : env.ASSETS.fetch(request)
   },
 }

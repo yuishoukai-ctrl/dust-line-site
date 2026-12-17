@@ -10,4 +10,5 @@ dist
 qa/
 supabase/.temp/
 .wrangler/
+wrangler.reader.generated.json
 

@@ -16,7 +16,7 @@ import { issue01Digests, issue01DigestDate } from '../src/issue01-digests.js'
 import { underGuardLaunch } from '../src/djebel-under-guard.js'
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const distDir = join(projectRoot, 'dist')
+const distDir = join(projectRoot, process.argv.includes('--cutover-release') ? 'qa/release-13/site' : process.argv.includes('--cutover-preview') ? 'qa/cutover-11/site' : 'dist')
 const siteOrigin = 'https://dustline.jp'
 const publishedDate = '2026-07-17'
 const modifiedDate = '2026-08-06'

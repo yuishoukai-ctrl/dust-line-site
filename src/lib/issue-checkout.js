@@ -28,6 +28,7 @@ export function checkoutDestination(value) {
 
 // The public issues policy reveals this row only after the scheduled release commits.
 export async function isIssue02OnSale(client) {
+  if (client.usesMemberCookie === true) return client.onSale()
   const { data, error } = await client.from('issues').select('id,status,price_jpy,currency')
     .eq('id', 'issue-02').maybeSingle()
   return !error && data?.id === 'issue-02' && data.status === 'published'
@@ -49,19 +50,22 @@ export function paidIssueMetadata(record) {
     releaseDateLabel: date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' }) : '公開中',
     priceLabel: `${record.price_jpy.toLocaleString('ja-JP')}円（税込）`, accessLabel: '購入した会員アカウントで閲覧',
     statusLabel: '公開中', description: record.subtitle ?? '購入した号は、このアカウントで閲覧できます。',
-    readerPath: `/issues/${record.id}/`, coverImage: null,
+    readerPath: `/issues/${record.id}/`,
+    coverImage: record.id === 'issue-02' ? 'magazine/issue-02/issue-02-cover-960.webp' : null,
   }
 }
 
 const issueColumns = 'id,issue_number,title,subtitle,status,price_jpy,published_at'
 export async function loadPaidIssueMetadata(client, slug) {
   if (!client || !/^issue-[a-z0-9-]+$/.test(slug)) return null
+  if (client.usesMemberCookie === true) return paidIssueMetadata(await client.issue(slug))
   const { data, error } = await client.from('issues').select(issueColumns).eq('id',slug).maybeSingle()
   if (error) throw error
   return paidIssueMetadata(data)
 }
 
 export async function loadPurchasedIssues(client, userId, now = Date.now()) {
+  if (client.usesMemberCookie === true) return (await client.library()).map(paidIssueMetadata).filter(Boolean)
   const { data: rights, error } = await client.from('entitlements').select('issue_id,expires_at').eq('user_id',userId).eq('status','active')
   if (error) throw error
   const ids = [...new Set((rights ?? []).filter(r => !r.expires_at || new Date(r.expires_at).getTime() > now).map(r => r.issue_id))]

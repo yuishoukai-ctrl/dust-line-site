@@ -1,47 +1,57 @@
-name: Deploy to Cloudflare
-
+name: Update the Cloudflare site
 on:
   push:
     branches: [main]
   workflow_dispatch:
-
+    inputs:
+      publish:
+        description: Deploy after verifying the live configuration
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
-
 concurrency:
   group: cloudflare-production
-  cancel-in-progress: true
-
+  cancel-in-progress: false
 jobs:
   deploy:
-    if: vars.SITE_HOSTING == 'cloudflare' || github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/main' && vars.SITE_HOSTING == 'cloudflare' && (vars.DUSTLINE_MEMBER_BACKEND == 'cloudflare-d1' || (github.event_name == 'workflow_dispatch' && !inputs.publish))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: cloudflare
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+      CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false'
+      DUSTLINE_TEST_OUTPUT: qa/release-13
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Test
-        run: npm test
-      - name: Build
-        run: npm run build
+      - run: npm ci
+      - run: npm test
+      - run: node --test next-cloudflare/members/members.test.mjs
+      - name: Build and validate the D1 site
+        run: |
+          node next-cloudflare/cutover/build.mjs --release
+          node scripts/prerender.mjs --cutover-release
+          node next-cloudflare/release/check-local.mjs
+          node next-cloudflare/release/check-ongoing.mjs
+          node node_modules/wrangler/bin/wrangler.js deploy --config qa/release-13/wrangler.offline.json --dry-run --outdir qa/release-13/bundle
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_GA4_MEASUREMENT_ID: ${{ vars.VITE_GA4_MEASUREMENT_ID }}
-          VITE_ISSUE_PAYMENTS_ENABLED: 'true'
-          VITE_PARTS_RESERVATIONS_ENABLED: ${{ vars.VITE_PARTS_RESERVATIONS_ENABLED }}
           VITE_PARTS_RESERVATION_TURNSTILE_SITE_KEY: ${{ vars.VITE_PARTS_RESERVATION_TURNSTILE_SITE_KEY }}
-      - name: Check public assets
-        run: npm run check:cloudflare
-      - name: Deploy static site
-        run: npx wrangler deploy
+      - name: Verify the active Worker and D1 configuration
+        env:
+          DUSTLINE_MEMBER_BACKEND: cloudflare-d1
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node next-cloudflare/release/ongoing.mjs
+      - name: Deploy the verified site
+        if: vars.DUSTLINE_MEMBER_BACKEND == 'cloudflare-d1' && (github.event_name == 'push' || inputs.publish)
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          WRANGLER_SEND_METRICS: 'false'
+        run: node node_modules/wrangler/bin/wrangler.js deploy --config qa/release-13/wrangler.ongoing.json
