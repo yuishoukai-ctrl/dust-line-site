@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { isSupabaseConfigured, supabase } from './lib/supabaseClient'
 import { trackAnalyticsEvent } from './lib/analytics'
 import { runAuthAction } from './lib/authAction'
@@ -23,7 +23,7 @@ const pageTitles = {
   signup: '無料会員登録｜DUST LINE',
   login: '会員ログイン｜DUST LINE',
   verify: 'メール確認｜DUST LINE',
-  reset: 'パスワード再設定｜DUST LINE',
+  reset: supabase?.AccessPage ? '会員ログイン｜DUST LINE' : 'パスワード再設定｜DUST LINE',
   library: 'マイライブラリ｜DUST LINE',
   issue: 'DUST LINE 創刊号｜会員閲覧',
 }
@@ -112,7 +112,7 @@ function AuthRequired({ returnPath, issue }) {
     <section className="member-panel member-panel--gate" aria-labelledby="member-gate-title">
       <p className="member-kicker">MEMBERS ONLY</p>
       <h2 id="member-gate-title">{issue ? `${issue.issueNumber}を読む` : 'マイライブラリ'}</h2>
-      <p>ログインして誌面を開きます。初めての方は会員登録後、確認メールに記載された6桁コードを入力してください。</p>
+      <p>{supabase?.AccessPage ? '登録したメールアドレスに届くリンクでログインすると、誌面を開けます。' : 'ログインして誌面を開きます。初めての方は会員登録後、確認メールに記載された6桁コードを入力してください。'}</p>
       {issue && <p>{getIssueDescription(issue)} {issue.accessLabel}。</p>}
       <div className="member-actions">
         <a className="member-button member-button--accent" href={authPath('/account/signup/', returnPath)} onClick={() => trackAnalyticsEvent('signup_cta_click')}>無料会員登録 <Arrow /></a>
@@ -556,10 +556,9 @@ function LibraryPage({ session, assetPath }) {
         <article className="member-issue-card" key={issue.slug}>
           <figure>
             {issue.coverImage ? <img src={assetPath(issue.coverImage)} alt={`${issue.title}の表紙`} /> : <div className="member-paid-cover"><strong>DUST LINE</strong><span>{issue.issueNumber}</span></div>}
-            <figcaption>{issue.publicationStatus === 'published' ? '公開中' : issue.statusLabel}</figcaption>
           </figure>
           <div className="member-issue-card__copy">
-            <p className="member-kicker">{issue.issueNumber} / {issue.priceLabel}</p>
+            <p className="member-kicker">{issue.issueNumber} / {issue.publicationStatus === 'published' ? '公開中' : issue.statusLabel}</p>
             <h3>{issue.title}</h3>
             <dl>
               <div><dt>{getIssueDateLabel(issue)}</dt><dd><time dateTime={issue.releaseDate}>{issue.releaseDateLabel}</time></dd></div>
@@ -597,7 +596,8 @@ const readerMessages = {
 }
 
 function IssueReaderPage({ session, issue }) {
-  const [readerUrl, setReaderUrl] = useState('')
+  const [readerSource, setReaderSource] = useState(null)
+  const readerRequest = useRef(null)
   const [readerLoading, setReaderLoading] = useState(true)
   const [readerError, setReaderError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -605,15 +605,18 @@ function IssueReaderPage({ session, issue }) {
 
   useEffect(() => {
     if (!session?.user?.id || !canReadIssue(issue)) return undefined
-    let active = true
-    setReaderUrl('')
+    const controller = new AbortController()
+    const { signal } = controller
+    readerRequest.current = controller
+    setReaderSource(null)
+    setOpeningPdf(false)
     setReaderLoading(true)
     setReaderError('')
-    loadIssuePdf(supabase, issue)
-      .then((url) => { if (active) setReaderUrl(url) })
-      .catch((error) => { if (active) setReaderError(Object.hasOwn(readerMessages, error?.code) ? error.code : 'UNAVAILABLE') })
-      .finally(() => { if (active) setReaderLoading(false) })
-    return () => { active = false }
+    loadIssuePdf(supabase, issue, { signal })
+      .then((source) => { if (!signal.aborted) setReaderSource(source) })
+      .catch((error) => { if (!signal.aborted) setReaderError(Object.hasOwn(readerMessages, error?.code) ? error.code : 'UNAVAILABLE') })
+      .finally(() => { if (!signal.aborted) setReaderLoading(false) })
+    return () => { controller.abort() }
   }, [session?.user?.id, issue, attempt])
 
   if (!issue) return <IssueNotFound />
@@ -632,16 +635,24 @@ function IssueReaderPage({ session, issue }) {
     window.location.assign(authPath('/account/login/', issue.readerPath))
   }
   const openPdf = async () => {
+    const { signal } = readerRequest.current
     setOpeningPdf(true)
     setReaderError('')
     try {
-      // Generate a fresh URL on every click. Same-tab navigation is not a popup.
-      const url = await loadIssuePdf(supabase, issue)
-      window.location.assign(url)
+      // Reauthorize every click. Keep the Bearer token out of PDF links.
+      const source = await loadIssuePdf(supabase, issue, { signal })
+      if (signal.aborted) return
+      if (source instanceof Blob) {
+        const url = URL.createObjectURL(source)
+        setTimeout(() => URL.revokeObjectURL(url), 60_000)
+        window.location.assign(url)
+      } else {
+        window.location.assign(source)
+      }
     } catch (error) {
-      setReaderError(Object.hasOwn(readerMessages, error?.code) ? error.code : 'UNAVAILABLE')
+      if (!signal.aborted) setReaderError(Object.hasOwn(readerMessages, error?.code) ? error.code : 'UNAVAILABLE')
     } finally {
-      setOpeningPdf(false)
+      if (!signal.aborted) setOpeningPdf(false)
     }
   }
   return (
@@ -669,10 +680,10 @@ function IssueReaderPage({ session, issue }) {
           {readerError === 'NO_ACCESS' && <a className="member-text-link" href={`${journal.path}#issues`}>号の案内を確認する</a>}
         </div>
       )}
-      {readerUrl && !readerLoading && (
+      {readerSource && !readerLoading && (
         <>
           <p className="member-reader__help">見開きでは、紙の誌面と同じように右から左へ読み進められます。</p>
-          <PdfMagazineViewer url={readerUrl} title={`${issue.title} ${editionLabel}`} />
+          <PdfMagazineViewer source={readerSource} title={`${issue.title} ${editionLabel}`} />
           <details className="member-reader__fallback">
             <summary>PDFファイルで読む場合</summary>
             <p>Xなどのアプリ内ブラウザーでは、PDFのサイズ制限によりプレビューできない場合があります。上の誌面では、このままページ送り・拡大ができます。</p>
@@ -721,13 +732,17 @@ export default function MemberPage({ view, assetPath, issueSlug }) {
   else if (view === 'issue' && !issue) content = <IssueNotFound />
   else if (!isSupabaseConfigured) content = <SetupNotice />
   else if (loading) content = <LoadingPanel />
+  else if (supabase?.AccessPage && ['signup','login','verify','reset'].includes(view)) {
+    const AccessPage = supabase.AccessPage
+    content = <AccessPage view={view} session={session} />
+  }
   else if (view === 'signup') content = <SignupPage session={session} />
   else if (view === 'login') content = <LoginPage session={session} />
   else if (view === 'verify') content = <VerifyPage session={session} />
   else if (view === 'reset') content = <ResetPasswordPage session={session} recovering={recovering} />
   else if (settings) content = <MembershipSettings key={session?.user?.id} client={supabase} user={session?.user} />
   else if (view === 'library') content = <LibraryPage session={session} assetPath={assetPath} />
-  else content = <IssueReaderPage session={session} issue={issue} />
+  else content = <IssueReaderPage key={`${session?.user?.id}/${issue?.slug}`} session={session} issue={issue} />
 
   const compactHero = ['signup', 'login', 'verify', 'reset', 'library'].includes(view)
 

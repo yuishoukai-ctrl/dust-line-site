@@ -44,6 +44,13 @@ test('enabled sales still require the purchase-conditions checkbox',async()=>{
 })
 
 const record={id:'issue-02',issue_number:2,title:'DUST LINE 第2号',status:'published',price_jpy:1480,published_at:'2026-12-01T00:00:00Z'}
+test('library uses the published issue 02 artwork only for its own card',async()=>{
+  const {coverImage}=checkout.paidIssueMetadata(record)
+  assert.equal(coverImage,'magazine/issue-02/issue-02-cover-960.webp')
+  const file=await readFile(new URL('../public/images/'+coverImage,import.meta.url))
+  assert.equal(file.toString('ascii',8,12),'WEBP')
+  assert.equal(checkout.paidIssueMetadata({...record,id:'issue-03',issue_number:3}).coverImage,null)
+})
 test('paid metadata never publishes an upcoming, malformed or free issue',()=>{
   assert.equal(checkout.paidIssueMetadata({...record,status:'upcoming'}),null)
   assert.equal(checkout.paidIssueMetadata({...record,id:'../private'}),null)

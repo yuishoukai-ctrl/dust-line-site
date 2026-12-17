@@ -22,7 +22,7 @@ export async function sendPartsReservation({ endpoint, anonKey, payload, timeout
   try {
     const operation = (async () => {
       const response = await fetchImpl(endpoint, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', apikey: anonKey },
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...(anonKey ? { apikey: anonKey } : {}) },
         body: JSON.stringify(payload), signal: controller.signal, credentials: 'omit',
       })
       const result = await response.json()
