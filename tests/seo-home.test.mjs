@@ -41,7 +41,11 @@ test('F 450 GS lists five tested guards and accepts reservations for only two', 
   assert.equal(oxygen.priceLabel, '7,980円')
   assert.match(oxygen.priceNote, /1個/)
   assert.match(oxygen.summary, /22mm.*2個.*15,960円/)
-  assert.equal(oxygen.photos.length, 2)
+  assert.equal(oxygen.imageKind, 'photo')
+  assert.equal(oxygen.photos.length, 7)
+  assert.equal(oxygen.photos[0].name, 'f450gs-o2-sensor-guard-installed')
+  assert.ok(oxygen.photos.slice(0, 5).every(photo => photo.imageLabel === '実車装着例'))
+  assert.ok(oxygen.photos.slice(5).every(photo => photo.imageLabel.startsWith('CAD')))
   for (const photo of oxygen.photos) {
     for (const width of [640, photo.width]) {
       const data = await readFile(new URL(`../public/images/parts/guard-factory/${photo.name}-${width}.webp`, import.meta.url))

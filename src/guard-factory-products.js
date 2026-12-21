@@ -317,7 +317,9 @@ export const guardFactoryProducts = [
     priceLabel: '7,980円',
     priceNote: '1個あたり・販売予定価格',
     compactDetails: true,
+    imageKind: 'photo',
     imageRevision: '対辺22mm用',
+    galleryNote: '最初の5枚はBMW F 450 GSへの装着例です。最後の2枚はガード単体の形状を示すCAD画像です。',
     summary: '対辺22mmのO2センサー用ガードです。BMW F 450 GSには2個必要で、1台分の販売予定価格は15,960円です。',
     specifications: [
       ['対象車種', f450Details.fitment],
@@ -327,8 +329,13 @@ export const guardFactoryProducts = [
       ['1台分', '2個（合計15,960円）'],
     ],
     photos: [
-      { name: 'f450gs-o2-sensor-guard-front', width: 1000, height: 825, alt: 'O2センサーガードの外側。GFの切り抜きと側面の長穴、下部の取付穴が見える', caption: '外側から見た形状と取付部' },
-      { name: 'f450gs-o2-sensor-guard-inside', width: 1000, height: 825, alt: 'O2センサーガードの内側。センサーを囲む形状と下部の開口が見える', caption: '内側から見た形状と開口部' },
+      { name: 'f450gs-o2-sensor-guard-installed', width: 1280, height: 960, imageLabel: '実車装着例', alt: 'BMW F 450 GSの2本のエキゾーストパイプにそれぞれ取り付けたO2センサーガード', caption: 'F 450 GSには、手前と奥のセンサーに1個ずつ、合計2個を装着します。' },
+      { name: 'f450gs-o2-sensor-guard-front-view', width: 1280, height: 960, imageLabel: '実車装着例', alt: '装着したO2センサーガード正面のGFロゴと右下の固定ボルト', caption: '正面から見たGFロゴと固定ボルト' },
+      { name: 'f450gs-o2-sensor-guard-mount', width: 1280, height: 960, imageLabel: '実車装着例', alt: '2本のエキゾーストパイプの間から見える奥側のガードと固定部', caption: 'エキゾーストパイプの間から見た奥側の取付位置' },
+      { name: 'f450gs-o2-sensor-guard-wiring', width: 960, height: 1280, imageLabel: '実車装着例', alt: 'ガード上部の開口から伸びるO2センサーの配線と側面の固定部', caption: '上から見たセンサーの配線とガードの固定部' },
+      { name: 'f450gs-o2-sensor-guard-side-view', width: 960, height: 1280, imageLabel: '実車装着例', alt: '手前のガードの側面とスリット、その奥に見えるもう1個のガード', caption: '横から見たガードの形状と2個の位置関係' },
+      { name: 'f450gs-o2-sensor-guard-front', width: 1000, height: 825, imageLabel: 'CAD / 開発イメージ', alt: 'O2センサーガードの外側。GFの切り抜きと側面の長穴、下部の取付穴が見える', caption: '外側から見た形状と取付部' },
+      { name: 'f450gs-o2-sensor-guard-inside', width: 1000, height: 825, imageLabel: 'CAD / 開発イメージ', alt: 'O2センサーガードの内側。センサーを囲む形状と下部の開口が見える', caption: '内側から見た形状と開口部' },
     ],
   },
 ]
