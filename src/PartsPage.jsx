@@ -41,6 +41,7 @@ function PartsModelChooser() {
 }
 
 export default function PartsPage({ assetPath, basePath, contactUrl, officialXUrl }) {
+  const f450Count = guardFactoryProducts.filter((product) => product.collection === 'f450gs').length
   useEffect(() => {
     const previousTitle = document.title
     document.title = 'Guard Factory・オリジナル部品｜DUST LINE Parts'
@@ -58,10 +59,10 @@ export default function PartsPage({ assetPath, basePath, contactUrl, officialXUr
           <h1 id="parts-title">走るための<br />部品を、<br className="parts-mobile-break" />つくる。</h1>
           <p className="parts-hero__lead">
             旅と整備の現場で感じた「ここに必要」を、形にする。Guard Factoryのジェベル250用ガード4点と、
-            BMW F 450 GS向けガード4点、ワイドステップ加工用プレート、ステンレス焚き火台を紹介します。
+            BMW F 450 GS向けガード{f450Count}点、ワイドステップ加工用プレート、ステンレス焚き火台を紹介します。
           </p>
           <a className="parts-button parts-button--accent" href="#parts-models">車種・用途から選ぶ <PartsArrow /></a>
-          <a className="parts-text-link parts-hero__development-link" href="#lineup">BMW F 450 GSの4商品を見る <PartsArrow /></a>
+          <a className="parts-text-link parts-hero__development-link" href="#lineup">BMW F 450 GSの{f450Count}商品を見る <PartsArrow /></a>
           <a className="parts-text-link parts-hero__development-link" href={`${basePath}guard-factory/`}>ガードファクトリーとは？ <PartsArrow /></a>
         </div>
 

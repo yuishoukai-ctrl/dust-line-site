@@ -9,7 +9,7 @@ export function productDescription(product, reservationsEnabled) {
   }
   const details = `${product.summary}${product.priceLabel}（${product.priceNote}）。`
   if (product.amazonOffers?.length) return `${details}${status}。仕様と取付条件をご案内します。`
-  if (product.development) return `${details}${status}。実車適合は確認中です。`
+  if (product.development) return `${details}${status}。${product.fitmentNote || ''}`
   return details + (product.salesNote || status)
 }
 

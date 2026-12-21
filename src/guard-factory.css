@@ -8,6 +8,15 @@
 .gf-lineup__brand { justify-self: end; max-width: 420px; }
 .gf-lineup__brand p { margin: 0; font-size: .9rem; line-height: 1.9; color: var(--gf-muted); }
 .gf-lineup__products { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 64px); }
+@media (min-width: 901px) {
+  .gf-lineup--cad .gf-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(24px, 4vw, 64px);
+    align-items: center;
+  }
+}
 .gf-lineup:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 .gf-lineup__navigation { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: -24px 0 32px; }
 .gf-lineup__navigation:first-child { margin-top: 0; }

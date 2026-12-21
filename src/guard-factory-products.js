@@ -14,6 +14,7 @@ const djebelDetails = {
   verificationNote: '装着写真は、すべての年式・改造車での適合や、耐久性・強度を保証するものではありません。',
 }
 
+// F 450 GS fitment and the 22 mm O2 guard pricing were confirmed by the editorial team on 2026-12-21.
 const f450Details = {
   collection: 'f450gs',
   modelLabel: 'BMW F 450 GS向け',
@@ -21,14 +22,13 @@ const f450Details = {
   imageKind: 'cad',
   priceLabel: '価格未定',
   priceNote: '決定後にご案内します',
-  fitment: 'BMW F 450 GS（開発対象）',
-  fitmentNote: '実車適合は未確認です。対応年式・型式・取付条件は、確認後にご案内します。',
+  fitment: 'BMW F 450 GS',
+  fitmentNote: '実車で適合を確認済みです。',
   material: '販売仕様は未定',
   finish: '未定',
   configuration: '販売時の構成は未定',
   included: '未定。取付部品・付属品は確定後にご案内します。',
   galleryNote: 'CADデータから作成した開発イメージです。形状・色・販売仕様は変更する場合があります。',
-  verificationNote: 'CAD画像は完成品の写真ではありません。実車適合・強度・耐久性などの検証は未完了です。',
 }
 
 export const guardFactoryProducts = [
@@ -231,8 +231,6 @@ export const guardFactoryProducts = [
     summary: 'BMW F 450 GS向けのウインカーガード。I08ではハニカム開口を3列に配置し、端部にボルト取付穴を設けています。左右セットでご案内します。',
     description: 'ウインカー周辺の保護を目的としたガードです。I08の開発イメージと、製作した試作品の写真を掲載しています。',
     galleryNote: '1枚目はI08の開発イメージです。2枚目以降は従来の試作品写真です。販売単位は左右セットです。',
-    verificationNote: '実車適合・取付条件は確認中です。',
-    installation: '取付位置・周辺部品との隙間・左右それぞれの実車適合を確認中です。正式な取付方法と必要部品は、販売仕様の確定後にご案内します。',
     photos: [
       { name: 'f450gs-indicator-i08-render-20261208', width: 1280, height: 960, imageLabel: '開発イメージ', alt: 'F 450 GS用ウインカーガード I08の開発イメージ。3列のハニカム開口と左端のボルト取付部', caption: 'ウインカーガード I08／3列のハニカム開口とボルト取付部' },
       { name: 'f450gs-indicator-oblique-photo-20261021', width: 1280, height: 962, rotationDeg: 16, framing: { scale: 0.8057, x: 0.21147, y: -1.65338 }, alt: '黒いウインカーガードの実物を斜めから撮影。ハニカム開口と側面の曲げ形状', caption: 'ウインカーガードの実物／全体とハニカム開口' },
@@ -257,8 +255,6 @@ export const guardFactoryProducts = [
     summary: 'リアマスターシリンダーカップ周辺の保護を目的としたガードを開発中。製作した部品の実物写真で、G.Fの切り抜き、前面の開口、曲げ部と取付部を紹介します。',
     description: '製作したリアマスターシリンダーカップガードの単体写真です。リアマスターシリンダーカップ周辺の保護を目的とし、前面の開口とG.Fの切り抜き、曲げ部・取付部の形状を掲載しています。取付部品・付属品の販売構成は未確定です。',
     galleryNote: '製作した部品の実物写真です。写真の背景を編集しています。取付部品・付属品の販売構成は確認中です。',
-    verificationNote: '実物写真は外観を紹介するものです。実車適合・強度・耐久性などの検証は未完了です。',
-    installation: '取付部の支持、回り止めの接触、ボルトのかかり長さ、ホースなどとの隙間を確認中です。実車での確認を経て、取付方法をご案内します。',
     photos: [
       { name: 'f450gs-master-oblique-photo-20261013', width: 1280, height: 960, alt: '黒く塗装したリアマスターシリンダーカップガードの実物。G.F切り抜き、曲げ部と取付穴を斜めから撮影', caption: 'リアマスターシリンダーカップガードの実物／曲げ部と取付部' },
       { name: 'f450gs-master-front-photo-20261013', width: 1280, height: 960, alt: 'リアマスターシリンダーカップガードの実物を正面から撮影。2か所の開口、G.F切り抜きと側面の取付部', caption: 'リアマスターシリンダーカップガードの実物／正面' },
@@ -281,8 +277,6 @@ export const guardFactoryProducts = [
     summary: 'BMW F 450 GSのブレーキホース分岐部向けガード。G.Fの切り抜きと幾何学的な開口を備え、取付部に段差を設けた形状です。',
     description: 'ブレーキホース分岐部周辺の保護を目的としたガードです。製作した部品の実物写真で、前面の開口、曲げ部と取付穴を紹介します。',
     galleryNote: '製作したガード単体の背景を除去した実物写真です。取付部品・付属品の販売構成は確認中です。',
-    verificationNote: '実車適合・取付条件は確認中です。',
-    installation: '取付面の支持、回り止め、ボルト長、ホースの作動時の隙間を確認中です。取付方法・必要部品は販売仕様とともにご案内します。',
     photos: [
       { name: 'f450gs-brake-hose-oblique-photo-20261021', width: 1280, height: 962, rotationDeg: 112, framing: { scale: 0.72961, x: 4.69096, y: -3.0222 }, alt: '黒いブレーキホースガードの実物。G.F切り抜き、幾何学的な開口、段差のある取付部', caption: 'ブレーキホースガードの実物／全体と取付部' },
       { name: 'f450gs-brake-hose-front-photo-20261021', width: 1280, height: 962, rotationDeg: 133, framing: { scale: 0.76951, x: 2.45787, y: 0.68497 }, alt: 'ブレーキホースガードを正面寄りから撮影。前面の開口と取付穴', caption: 'ブレーキホースガードの実物／前面の開口' },
@@ -304,13 +298,37 @@ export const guardFactoryProducts = [
     imageKind: 'photo',
     imageRevision: '製作したガード単体',
     summary: 'ラジエーター前面向けのガードを開発中。製作した部品の実物写真で、中央のG.F切り抜きとハニカム開口、4か所の取付耳を紹介します。',
-    description: '製作したラジエーターガードの単体写真です。中央のG.F切り抜き、ハニカム開口と4か所の取付耳を掲載しています。実車の取付位置・背面の隙間・冷却への影響などは未確認です。',
+    description: '製作したラジエーターガードの単体写真です。中央のG.F切り抜き、ハニカム開口と4か所の取付耳を掲載しています。',
     galleryNote: '製作した部品の実物写真です。写真の背景を編集しています。形状・色・販売仕様は変更する場合があります。',
-    verificationNote: '実物写真は外観を紹介するものです。実車適合・強度・耐久性、冷却への影響などの検証は未完了です。',
-    installation: '取付穴と実車側の位置、背面の隙間、周辺部品との干渉を確認中です。取付方法と必要部品は、実車確認後にご案内します。',
+    verificationNote: '強度・耐久性や冷却への影響については検証中です。',
+    installation: '取付方法と必要部品は販売仕様とともにご案内します。',
     photos: [
       { name: 'f450gs-radiator-oblique-photo-20261013', width: 1280, height: 960, alt: '黒く塗装したラジエーターガードの実物を斜めから撮影。中央のG.F切り抜き、ハニカム開口と4か所の取付耳', caption: 'ラジエーターガードの実物／斜視' },
       { name: 'f450gs-radiator-front-photo-20261013', width: 1280, height: 960, alt: 'ラジエーターガードの実物を正面から撮影。ハニカム開口、G.F切り抜きと4か所の取付穴', caption: 'ラジエーターガードの実物／正面' },
+    ],
+  },
+  {
+    ...f450Details,
+    slug: 'f450gs-o2-sensor-guard',
+    name: 'BMW F 450 GS用 O2センサーガード',
+    shortName: 'O2センサーガード',
+    headingParts: ['O2センサーガード'],
+    category: 'O2 SENSOR GUARD',
+    priceLabel: '7,980円',
+    priceNote: '1個あたり・販売予定価格',
+    compactDetails: true,
+    imageRevision: '対辺22mm用',
+    summary: '対辺22mmのO2センサー用ガードです。BMW F 450 GSには2個必要で、1台分の販売予定価格は15,960円です。',
+    specifications: [
+      ['対象車種', f450Details.fitment],
+      ['適合', f450Details.fitmentNote],
+      ['センサーの対辺寸法', '22mm'],
+      ['販売単位', '1個（7,980円）'],
+      ['1台分', '2個（合計15,960円）'],
+    ],
+    photos: [
+      { name: 'f450gs-o2-sensor-guard-front', width: 1000, height: 825, alt: 'O2センサーガードの外側。GFの切り抜きと側面の長穴、下部の取付穴が見える', caption: '外側から見た形状と取付部' },
+      { name: 'f450gs-o2-sensor-guard-inside', width: 1000, height: 825, alt: 'O2センサーガードの内側。センサーを囲む形状と下部の開口が見える', caption: '内側から見た形状と開口部' },
     ],
   },
 ]
