@@ -53,8 +53,8 @@ export function GuardFactoryLineup({ assetPath, basePath, collection = 'djebel25
   return (
     <section className={`gf-lineup${isCad ? ' gf-lineup--cad' : ''}`} id={sectionId} aria-labelledby={compactHeading ? undefined : `${sectionId}-title`} aria-label={compactHeading ? collectionLabel : undefined} tabIndex={-1}>
       {!compactHeading && <header className="gf-lineup__head reveal">
-        <div><p className="gf-eyebrow">GUARD FACTORY / {isCad ? 'BMW F 450 GS' : 'DJEBEL 250'}</p><h2 id={`${sectionId}-title`}>{isCad ? <>F 450 GSに、<br />4つのガード。</> : <>ジェベル250に、<br />{products.length}つのガード。</>}</h2></div>
-        <div className="gf-lineup__brand"><GuardFactoryLogo assetPath={assetPath} /><p>{isCad ? <>販売準備中の4商品を、写真と開発イメージで紹介。<br />販売予定価格と製品情報を、商品ごとにご案内します。</> : <>ガードファクトリーの製品情報と実画像。<br />仕様・適合条件を、商品ごとにご案内します。</>}</p></div>
+        <div><p className="gf-eyebrow">GUARD FACTORY / {isCad ? 'BMW F 450 GS' : 'DJEBEL 250'}</p><h2 id={`${sectionId}-title`}>{isCad ? <>F 450 GSに、<br />{products.length}つのガード。</> : <>ジェベル250に、<br />{products.length}つのガード。</>}</h2></div>
+        <div className="gf-lineup__brand"><GuardFactoryLogo assetPath={assetPath} /><p>{isCad ? <>販売準備中の{products.length}商品を、写真と開発イメージで紹介。<br />販売予定価格と製品情報を、商品ごとにご案内します。</> : <>ガードファクトリーの製品情報と実画像。<br />仕様・適合条件を、商品ごとにご案内します。</>}</p></div>
       </header>}
       <nav className="gf-lineup__navigation" aria-label={`${collectionLabel}の商品一覧から移動`}>
         <a href="#parts-models">{isOutdoor ? 'カテゴリを選び直す' : '車種を選び直す'} <span aria-hidden="true">↑</span></a>
@@ -157,7 +157,7 @@ export default function GuardFactoryProductPage({ slug, assetPath, basePath, con
         {product.compactDetails ? <h2 id="gf-spec-title">製品情報。</h2> : <div className="gf-specifications__intro"><p className="gf-eyebrow">{product.development ? 'DEVELOPMENT DETAILS' : 'PRODUCT DETAILS'}</p><h2 id="gf-spec-title">{product.development ? '開発情報と、確認事項。' : '仕様と、取付前の確認。'}</h2><p>{product.description}</p><h3>取付について</h3><p>{product.installation}</p><p>{product.verificationNote}</p></div>}
         <dl className="gf-spec-table">
           {product.specifications ? product.specifications.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>) : <>
-          <div><dt>{product.development ? '開発対象' : '対象車種'}</dt><dd>{product.fitment}<small>{product.fitmentNote}</small></dd></div>
+          <div><dt>対象車種</dt><dd>{product.fitment}<small>{product.fitmentNote}</small></dd></div>
           <div><dt>材質・板厚</dt><dd>{product.material}</dd></div>
           <div><dt>仕上げ</dt><dd>{product.finish}</dd></div>
           <div><dt>商品構成</dt><dd>{product.configuration}</dd></div>

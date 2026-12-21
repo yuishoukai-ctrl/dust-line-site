@@ -198,12 +198,12 @@ const routes = [
     path: '/parts/',
     source: '/?page=parts',
     title: 'Guard Factory・オリジナル部品｜DUST LINE Parts',
-    description: 'Guard Factoryのジェベル250用左右フレームガード・リアマスターシリンダーガード、ワイドステップ加工用プレートはAmazonで販売中。実物写真・仕上げ別価格・Amazon購入リンクと、F 450 GS向けガード・焚き火台を紹介します。',
+    description: 'Guard Factoryのジェベル250用左右フレームガード・リアマスターシリンダーガード、ワイドステップ加工用プレートはAmazonで販売中。実物写真・仕上げ別価格・Amazon購入リンクと、O2センサーガードを含むBMW F 450 GS用ガード5種、焚き火台を紹介します。',
     image: '/images/parts/guard-factory/djebel250-frame-installed-1280.webp',
     imageAlt: 'Guard Factoryのジェベル250用ガードの装着例',
     schemaType: 'CollectionPage',
     expectedText: '走るための',
-    modifiedDate: '2026-10-29',
+    modifiedDate: '2026-12-21',
   },
   ...guardFactoryProducts.map((product) => ({
     path: guardFactoryProductPath(product.slug),
@@ -215,7 +215,7 @@ const routes = [
     imageAlt: product.photos[0]?.alt || 'Guard Factoryのブランドロゴ',
     schemaType: 'WebPage',
     expectedText: product.shortName,
-    modifiedDate: '2026-12-14',
+    modifiedDate: product.collection === 'f450gs' ? '2026-12-21' : '2026-12-14',
   })),
   {
     path: '/advertise/',

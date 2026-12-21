@@ -28,6 +28,32 @@ test('reservation metadata distinguishes the Djebel launch from provisional F 45
   assert.doesNotMatch(productDescription(product('f450gs-indicator-guard'), true), /仮予約受付中/)
 })
 
+test('F 450 GS lists five tested guards and accepts reservations for only two', async () => {
+  const guards = guardFactoryProducts.filter(({ collection }) => collection === 'f450gs')
+  assert.equal(guards.length, 5)
+  const reservable = guards.filter((item) => productDescription(item, true).includes('無料仮予約受付中'))
+  assert.deepEqual(reservable.map(({ slug }) => slug).sort(), ['f450gs-radiator-guard', 'f450gs-rear-master-cylinder-guard'])
+  for (const item of guards) {
+    assert.match(productDescription(item, true), /実車で適合を確認済み/)
+    assert.doesNotMatch(JSON.stringify(item), /実車適合は未確認|適合・取付条件は確認中|実車確認後/)
+  }
+  const oxygen = product('f450gs-o2-sensor-guard')
+  assert.equal(oxygen.priceLabel, '7,980円')
+  assert.match(oxygen.priceNote, /1個/)
+  assert.match(oxygen.summary, /22mm.*2個.*15,960円/)
+  assert.equal(oxygen.imageKind, 'photo')
+  assert.equal(oxygen.photos.length, 7)
+  assert.equal(oxygen.photos[0].name, 'f450gs-o2-sensor-guard-installed')
+  assert.ok(oxygen.photos.slice(0, 5).every(photo => photo.imageLabel === '実車装着例'))
+  assert.ok(oxygen.photos.slice(5).every(photo => photo.imageLabel.startsWith('CAD')))
+  for (const photo of oxygen.photos) {
+    for (const width of [640, photo.width]) {
+      const data = await readFile(new URL(`../public/images/parts/guard-factory/${photo.name}-${width}.webp`, import.meta.url))
+      assert.equal(data.toString('ascii', 8, 12), 'WEBP')
+    }
+  }
+})
+
 test('prerender and client require the same complete reservation setup', () => {
   const config = {
     VITE_SUPABASE_URL: 'https://example.org/',
