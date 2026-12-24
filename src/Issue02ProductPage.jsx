@@ -38,12 +38,12 @@ const purchaseSteps = [
   {
     number: '02',
     title: '商品内容を確認して購入',
-    copy: '販売開始後、本ページと購入内容の最終確認画面に、対象号・税込価格・提供条件を表示します。',
+    copy: '対象号・税込価格・提供条件を確認し、Stripeの決済画面でお支払いください。',
   },
   {
     number: '03',
     title: 'マイライブラリで閲覧',
-    copy: '決済完了後、購入に使用した会員アカウントへ閲覧権限を付与します。',
+    copy: '購入したアカウントで第2号を開き、ブラウザで読むか、PDFを端末に保存できます。',
   },
 ]
 
@@ -111,8 +111,8 @@ export default function Issue02ProductPage({
         </figure>
 
         <div className="issue-product__summary reveal">
-          <div className="issue-product__status"><span aria-hidden="true" />第2号 {saleOpen ? '発売中' : <time dateTime={issue02Announcement.releaseDate}>{issue02Announcement.releaseDateLabel}発売</time>}</div>
-          <p className="issue-product__eyebrow">電子版　{issue02Announcement.priceLabel}（税込）</p>
+          <div className="issue-product__status"><span aria-hidden="true" />第2号 {saleOpen && '発売中'}</div>
+          <p className="issue-product__eyebrow">電子版 全122ページ　{issue02Announcement.priceLabel}（税込）</p>
           <h1 id="issue-02-title">DUST LINE <span>ISSUE 02</span></h1>
           <p className="issue-product__lead">
             decheeeeさんとDUCATI DesertXでたどる、ユーラシア大陸横断。
@@ -129,15 +129,15 @@ export default function Issue02ProductPage({
             <div><dt>販売価格</dt><dd><strong>{issue02Announcement.priceLabel}</strong><span>税込・日本円</span></dd></div>
             <div><dt>販売方式</dt><dd>各号単品<span>自動更新なし</span></dd></div>
             <div><dt>発売日</dt><dd><time dateTime={issue02Announcement.releaseDate}>{issue02Announcement.releaseDateLabel}</time></dd></div>
-            <div><dt>提供形式</dt><dd>デジタル雑誌<span>Webブラウザで閲覧</span></dd></div>
+            <div><dt>提供形式</dt><dd>デジタル雑誌<span>ブラウザ閲覧・PDF保存</span></dd></div>
           </dl>
 
           <div className="issue-product__actions" id="issue-02-purchase">
             <IssueCheckout saleOpen={saleOpen} />
           </div>
-          <p className="issue-product__purchase-note">
-            {saleOpen ? '決済完了後、購入に使用した会員アカウントのマイライブラリから本誌を読めます。' : '販売は2026年12月25日午前0時（日本時間）からです。'}
-          </p>
+          {saleOpen && <p className="issue-product__purchase-note">
+            購入済みの方は<a href="/library/">マイライブラリ</a>から第2号を開けます。
+          </p>}
         </div>
       </section>
 
@@ -246,7 +246,7 @@ export default function Issue02ProductPage({
             <div><dt>提供</dt><dd>販売中の号は、決済完了後に会員アカウントへ閲覧権限を付与します。</dd></div>
             <div><dt>閲覧期間</dt><dd>購入した号は、原則として閲覧期限を設けず、無期限で閲覧できます。</dd></div>
             <div><dt>閲覧環境</dt><dd>インターネット接続と、更新が提供されている一般的なWebブラウザが必要です。</dd></div>
-            <div><dt>保存</dt><dd>ダウンロードやオフライン閲覧は、販売開始時に提供する場合だけ本ページへ明記します。</dd></div>
+            <div><dt>保存</dt><dd>購入後、マイライブラリから第2号を開き、「PDFをダウンロード」を選ぶと、保存したPDFをオフラインでも読めます。</dd></div>
           </dl>
           <nav className="issue-product__policy-links reveal" aria-label="販売条件に関するページ">
             <a href={commercialDisclosurePath}>特定商取引法に基づく表記 <Arrow /></a>
@@ -258,11 +258,14 @@ export default function Issue02ProductPage({
 
       <section className="issue-product__closing" aria-labelledby="issue-02-closing-title">
         <div className="reveal">
-          <p>ISSUE 01 / FREE TO READ</p>
-          <h2 id="issue-02-closing-title">無料で読める<br />創刊号。</h2>
+          <p>ISSUE 02 / DUST LINE</p>
+          <h2 id="issue-02-closing-title">ユーラシア<br />大陸横断。</h2>
         </div>
         <div className="issue-product__closing-actions reveal">
-          <a className="issue-product__primary-link" href={productSignupPath} onClick={() => trackAnalyticsEvent('signup_cta_click')}>無料会員登録 <Arrow /></a>
+          {saleOpen
+            ? <a className="issue-product__primary-link" href="#issue-02-purchase">第2号の購入・閲覧へ <Arrow /></a>
+            : <a className="issue-product__primary-link" href="/library/">マイライブラリへ <Arrow /></a>}
+          <a href="/issues/issue-01/">創刊号を無料で読む <Arrow /></a>
           <a href={magazinePath}>DUST LINEについて <Arrow /></a>
           <a href={contactUrl}>商品について問い合わせる <Arrow /></a>
         </div>

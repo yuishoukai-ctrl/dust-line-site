@@ -221,9 +221,15 @@
 .issue-product__purchase-note {
   max-width: 64ch;
   margin: 18px 0 0;
-  font-size: .68rem;
+  font-size: .85rem;
   line-height: 1.8;
-  color: rgba(240, 236, 223, .52);
+  color: rgba(240, 236, 223, .85);
+}
+
+.issue-product__purchase-note a {
+  color: #ffaf77;
+  text-decoration: underline;
+  text-underline-offset: .2em;
 }
 
 .issue-product__editorial,

@@ -291,9 +291,9 @@ function Hero() {
           decoding="async"
         />
         <div className="hero-issue__copy">
-          <p><time dateTime={issue02Announcement.releaseDate}>{issue02Announcement.releaseDateLabel.replace(/^\d+年/, '')}発売</time><span>電子版 {issue02Announcement.priceLabel}（税込）</span></p>
+          <p><strong>第2号 発売中</strong><span>電子版 {issue02Announcement.priceLabel}（税込）</span></p>
           <h2>ユーラシア大陸横断。</h2>
-          <span>第2号の特集を見る <ArrowIcon /></span>
+          <span>第2号の目次・購入へ <ArrowIcon /></span>
         </div>
       </a>
     </section>
@@ -327,9 +327,9 @@ function HomeNews() {
             </a>
           </article>
           <article className="home-news__brief">
-            <h3>DUST LINE第2号は<time dateTime={issue02Announcement.releaseDate}>{issue02Announcement.releaseDateLabel}</time>発売</h3>
-            <p>特集「ユーラシア大陸横断。」を掲載。電子版は{issue02Announcement.priceLabel}（税込）です。</p>
-            <a className="text-link" href={issue02ProductPagePath}>第2号の詳細を見る <ArrowIcon /></a>
+            <h3>DUST LINE 第2号 発売中</h3>
+            <p>特集「ユーラシア大陸横断。」を収録。全122ページの電子版をブラウザで読めるほか、PDFでも保存できます。</p>
+            <a className="text-link" href={issue02ProductPagePath}>第2号の目次・購入へ <ArrowIcon /></a>
           </article>
         </div>
       </div>
@@ -1063,8 +1063,7 @@ function CommercialDisclosurePage() {
       <section className="legal-block reveal">
         <div className="legal-block__heading"><span>04</span><h3>支払方法と支払時期</h3></div>
         <div className="legal-block__body">
-          <p>有料販売開始時はクレジットカード決済に対応し、利用できる決済方法を購入画面に表示します。支払時期は、注文内容を確認して購入を確定した時点です。</p>
-          <p className="legal-note">現在、DUST LINE公式サイトでの有料販売は開始前です。決済機能の開始前に、本ページと購入画面の表示内容を最終更新します。</p>
+          <p>クレジットカード決済に対応しています。利用できる決済方法はStripeの決済画面に表示します。支払時期は、注文内容を確認して購入を確定した時点です。</p>
         </div>
       </section>
 

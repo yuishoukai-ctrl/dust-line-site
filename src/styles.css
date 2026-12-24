@@ -139,7 +139,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 }
 .hero-issue:hover img { transform: translateY(-4px); }
 .hero-issue__copy p { display: flex; flex-wrap: wrap; gap: 0 10px; justify-content: center; margin: 0; font-size: .8rem; font-weight: 700; line-height: 1.8; }
-.hero-issue__copy time { color: #ffb17f; }
+.hero-issue__copy strong { color: #ffb17f; }
 .hero-issue h2 { margin: 8px 0; font-size: clamp(1.23rem,1.8vw,1.72rem); line-height: 1.35; letter-spacing: -.04em; }
 .hero-issue__copy > span,
 .home-garage__links a {
@@ -197,7 +197,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   }
   .hero-issue img { width: 100%; }
   .hero-issue__copy p { flex-direction: column; font-size: .75rem; }
-  .hero-issue__copy time { display: block; font-size: .83rem; }
+  .hero-issue__copy strong { display: block; font-size: .83rem; }
   .hero-issue h2 { margin: 4px 0; font-size: clamp(1rem, 4.8vw, 1.35rem); }
   .hero-issue__copy > span { font-size: .83rem; }
   .home-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; }
