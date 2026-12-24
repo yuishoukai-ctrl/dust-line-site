@@ -2,6 +2,22 @@ import { canReadIssue } from '../member-content.js'
 
 export const PDF_URL_TTL_SECONDS = 600
 
+export function downloadIssuePdf(blob, slug) {
+  // Navigating this tab to a blob URL can destroy its owner before Chrome saves it.
+  const link = document.createElement('a')
+  const url = URL.createObjectURL(blob)
+  try {
+    link.href = url
+    link.download = `DUSTLINE_${slug}.pdf`
+    document.body.appendChild(link)
+    link.click()
+  } finally {
+    link.remove()
+    // Let the browser start the transfer before releasing the temporary URL.
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  }
+}
+
 export class IssueReaderError extends Error {
   constructor(code) {
     super(code)
