@@ -1,5 +1,6 @@
 import legacy from '../../worker/contact.mjs'
 import {readerRequest} from '../../worker/reader.mjs'
+import {withIssueTitle} from './issue02-title.mjs'
 import {contactSender} from '../../src/lib/contact.js'
 import {getMember,handleMembers,memberPolicy} from '../members/index.mjs'
 import {release,hasIssueAccess} from '../commerce/orders.mjs'
@@ -35,7 +36,7 @@ function readerEnv(env){
   return {R2_ISSUE_01_KEY:env.R2_ISSUE_01_KEY,R2_ISSUE_02_KEY:env.R2_ISSUE_02_KEY,
     MAGAZINES:{async get(key){
       const obj=await env.MAGAZINES.get(key)
-      if(matchesIssue(env,key,obj))return obj
+      if(matchesIssue(env,key,obj))return withIssueTitle(key,obj)
       await obj?.body?.cancel?.()
       return null
     }}}
