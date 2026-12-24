@@ -55,7 +55,7 @@ export default function IssueCheckout({ saleOpen = false } = {}) {
   const owned = result?.status === 'paid' || result?.status === 'already_owned'
   return (
     <section className="issue-checkout" aria-label="電子版の購入">
-      {import.meta.env.DEV && <p className="issue-checkout__test">決済接続テスト用の画面です。実際の販売開始前です。</p>}
+      {import.meta.env.DEV && <p className="issue-checkout__test">決済接続テスト用の画面です。</p>}
       <p><strong>DUST LINE ISSUE 02 電子版</strong><br />1,480円（税込）／1号の単品購入・自動更新なし</p>
       {owned ? (
         <p role="status">購入を確認しました。<a href="/library/">マイライブラリで読む</a></p>
@@ -78,7 +78,7 @@ export default function IssueCheckout({ saleOpen = false } = {}) {
           ) : (
             <>
               <button type="button" disabled>現在は購入できません</button>
-              <p>販売開始の案内をお待ちください。</p>
+              <p>時間をおいてもう一度お試しください。購入済みの方はマイライブラリをご確認ください。</p>
               <a href="/library/">マイライブラリへ</a>
             </>
           )}

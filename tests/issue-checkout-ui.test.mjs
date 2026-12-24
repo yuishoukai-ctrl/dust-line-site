@@ -27,6 +27,13 @@ test('closed sales show a disabled purchase and keep library/terms links',async(
   for(const href of ['/library/','/refund-policy/','/digital-delivery/','/commercial-disclosure/'])assert.ok(html.includes(`href="${href}"`))
 })
 
+test('a closed or unavailable catalog after launch does not promise a future sale',async()=>{
+  const html=await markup({enabled:true,saleOpen:false})
+  assert.match(html,/現在は購入できません/)
+  assert.match(html,/href="\/library\/"/)
+  assert.doesNotMatch(html,/販売開始|発売前|type="checkbox"|1,480円で購入手続きへ/)
+})
+
 test('an existing checkout return can read its status while new sales are closed',async()=>{
   const html=await markup({search:'?checkout=return&order_id=11111111-1111-4111-8111-111111111111'})
   assert.match(html,/決済結果を確認しています/)

@@ -88,14 +88,14 @@ export default function OffroadMagazinePage({
           </p>
           <div className="magazine-hero__actions">
             <a className="magazine-button magazine-button--accent" href={firstIssue.readerPath}>{getIssueReadLabel(firstIssue)} <Arrow /></a>
-            <a className="magazine-text-link" href={issue02Path}>第2号の特集を見る <Arrow /></a>
+            <a className="magazine-text-link" href={issue02Path}>第2号の目次・購入へ <Arrow /></a>
             <a className="magazine-text-link" href={libraryPath}>会員ログイン <Arrow /></a>
           </div>
         </div>
         <a className="magazine-hero__release" href={issue02Path}>
           <small>第2号 / ユーラシア大陸横断。</small>
-          <strong>{issue02Announcement.releaseDate.replaceAll('-', '.')}</strong>
-          <span>発売　電子版 {issue02Announcement.priceLabel}（税込）</span>
+          <strong>発売中</strong>
+          <span>電子版 {issue02Announcement.priceLabel}（税込）</span>
         </a>
         <p className="magazine-hero__word" aria-hidden="true">MAGAZINE</p>
       </header>
@@ -127,9 +127,9 @@ export default function OffroadMagazinePage({
         <div className="magazine-product-link reveal">
           <div>
             <span>ISSUE 02 / DUCATI DESERTX</span>
-            <p>特集「ユーラシア大陸横断。」　{issue02Announcement.releaseDateLabel}発売　電子版 {issue02Announcement.priceLabel}（税込）</p>
+            <p>特集「ユーラシア大陸横断。」　電子版 全122ページ　{issue02Announcement.priceLabel}（税込）</p>
           </div>
-          <a href={issue02Path}>第2号の商品情報を見る <Arrow /></a>
+          <a href={issue02Path}>第2号の目次・購入へ <Arrow /></a>
         </div>
       </section>
 

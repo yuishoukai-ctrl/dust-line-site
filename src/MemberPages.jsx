@@ -118,6 +118,9 @@ function AuthRequired({ returnPath, issue }) {
         <a className="member-button member-button--accent" href={authPath('/account/signup/', returnPath)} onClick={() => trackAnalyticsEvent('signup_cta_click')}>無料会員登録 <Arrow /></a>
         <a className="member-button member-button--outline" href={loginHref}>登録済みの方はログイン</a>
       </div>
+      {issue?.slug === 'issue-01' && (
+        <p><a className="member-text-link" href="/magazine/issue-02/">第2号「ユーラシア大陸横断。」の目次・購入へ <Arrow /></a></p>
+      )}
       <a className="member-text-link" href={`${journal.path}#issues`}>巻号一覧を見る <Arrow /></a>
     </section>
   )
