@@ -14,7 +14,7 @@ import {
 } from './member-content'
 import { safeLocalReturnPath, authPath, membershipPath } from './lib/member-navigation'
 import MembershipSettings from './MembershipSettings'
-import { loadIssuePdf } from './lib/issue-reader'
+import { downloadIssuePdf, loadIssuePdf } from './lib/issue-reader'
 import PdfMagazineViewer from './PdfMagazineViewer'
 import './member-pages.css'
 import { loadPaidIssueMetadata, loadPurchasedIssues } from './lib/issue-checkout'
@@ -643,9 +643,7 @@ function IssueReaderPage({ session, issue }) {
       const source = await loadIssuePdf(supabase, issue, { signal })
       if (signal.aborted) return
       if (source instanceof Blob) {
-        const url = URL.createObjectURL(source)
-        setTimeout(() => URL.revokeObjectURL(url), 60_000)
-        window.location.assign(url)
+        downloadIssuePdf(source, issue.slug)
       } else {
         window.location.assign(source)
       }
@@ -685,10 +683,12 @@ function IssueReaderPage({ session, issue }) {
           <p className="member-reader__help">見開きでは、紙の誌面と同じように右から左へ読み進められます。</p>
           <PdfMagazineViewer source={readerSource} title={`${issue.title} ${editionLabel}`} />
           <details className="member-reader__fallback">
-            <summary>PDFファイルで読む場合</summary>
+            <summary>{readerSource instanceof Blob ? 'PDFを保存する' : 'PDFファイルで読む場合'}</summary>
             <p>Xなどのアプリ内ブラウザーでは、PDFのサイズ制限によりプレビューできない場合があります。上の誌面では、このままページ送り・拡大ができます。</p>
             <p>PDFファイルで読みたい場合は、アプリのメニューからSafariまたはChromeでこのページを開いてください。</p>
-            <button className="member-button member-button--outline" type="button" disabled={openingPdf} onClick={openPdf}>{openingPdf ? 'PDFを準備しています…' : 'PDFファイルを開く'}</button>
+            <button className="member-button member-button--outline" type="button" disabled={openingPdf} onClick={openPdf}>
+              {openingPdf ? 'PDFを準備しています…' : readerSource instanceof Blob ? 'PDFをダウンロード' : 'PDFファイルを開く'}
+            </button>
           </details>
         </>
       )}

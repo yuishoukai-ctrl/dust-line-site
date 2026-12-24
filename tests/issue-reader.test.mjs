@@ -1,7 +1,36 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { firstIssue } from '../src/member-content.js'
-import { loadIssuePdf, PDF_URL_TTL_SECONDS } from '../src/lib/issue-reader.js'
+import { downloadIssuePdf, loadIssuePdf, PDF_URL_TTL_SECONDS } from '../src/lib/issue-reader.js'
+
+test('downloads a named PDF without leaving the reader and releases the temporary URL later', t => {
+  const pdf = new Blob(['%PDF-'], { type: 'application/pdf' })
+  const events = []
+  const link = {
+    click() { events.push(['click', this.href, this.download]) },
+    remove() { events.push('remove') },
+  }
+  const previous = globalThis.document
+  t.after(() => {
+    if (previous === undefined) delete globalThis.document
+    else globalThis.document = previous
+  })
+  globalThis.document = {
+    createElement(tag) { assert.equal(tag, 'a'); return link },
+    body: { appendChild(node) { assert.equal(node, link); events.push('append') } },
+  }
+  t.mock.method(URL, 'createObjectURL', data => { assert.equal(data, pdf); return 'blob:reader' })
+  t.mock.method(URL, 'revokeObjectURL', url => events.push(['revoke', url]))
+  let release
+  t.mock.method(globalThis, 'setTimeout', (callback, delay) => {
+    assert.ok(delay > 0)
+    release = callback
+  })
+  downloadIssuePdf(pdf, 'issue-02')
+  assert.deepEqual(events, ['append', ['click', 'blob:reader', 'DUSTLINE_issue-02.pdf'], 'remove'])
+  release()
+  assert.deepEqual(events.at(-1), ['revoke', 'blob:reader'])
+})
 
 function fixture(overrides = {}) {
   const options = {

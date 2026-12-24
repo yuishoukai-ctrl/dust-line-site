@@ -294,7 +294,7 @@ test('actual signup and login markup always exposes verification recovery withou
     './lib/verificationEmail': { ...verificationEmail, getVerificationEmail: () => '' },
     './member-content': memberContent,
     './lib/member-navigation': memberNavigation,
-    './lib/issue-reader': { loadIssuePdf: () => {} },
+    './lib/issue-reader': { loadIssuePdf: () => {}, downloadIssuePdf: () => {} },
     './PdfMagazineViewer': { default: () => null },
     './MembershipSettings': { default: () => null },
     './member-pages.css': {},
