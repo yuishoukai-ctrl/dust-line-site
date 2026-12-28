@@ -3,9 +3,11 @@ import {safeLocalReturnPath,authPath} from '../../src/lib/member-navigation.js'
 
 const answer=async fn=>{try{return {data:await fn(),error:null}}catch(error){return {data:null,error}}}
 async function api(path,body,timeout=15000){
+  // With the site's no-referrer default, WebKit can send Origin: null on same-origin POSTs.
+  // Send only the origin for these requests, keeping the Worker's exact-origin check.
   const res=await fetch('/api/'+path,{method:body?'POST':'GET',mode:'same-origin',credentials:'same-origin',
     cache:'no-store',redirect:'error',signal:AbortSignal.timeout(timeout),
-    ...(body?{headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{})})
+    ...(body?{referrerPolicy:'origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{})})
   if(!res.ok)throw Object.assign(new Error('REQUEST_FAILED'),{context:res})
   return res.json()
 }
