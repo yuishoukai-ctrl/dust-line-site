@@ -154,3 +154,16 @@
   .magazine-issue-card dl div { border-top: 1px solid rgba(21,23,25,.16); border-left: 0; }
   .magazine-issue-card dl div:first-child { border-top: 0; }
 }
+.magazine-stockist {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1em;
+  padding: 2.5rem 6%;
+  color: #f0ecdf;
+  background: #151719;
+  line-height: 1.75;
+}
+.magazine-stockist a { color: #ffad7e; border-bottom: 1px solid; }
+.magazine-stockist svg { width: 1.1em; height: 1.1em; vertical-align: middle; }

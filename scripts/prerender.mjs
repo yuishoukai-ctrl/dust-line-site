@@ -218,6 +218,17 @@ const routes = [
     modifiedDate: product.collection === 'f450gs' ? '2026-12-21' : '2026-12-14',
   })),
   {
+    path: '/stockists/',
+    source: '/?page=stockists',
+    title: '第3号 紙版の取扱店募集｜DUST LINE',
+    description: 'DUST LINE 第3号の紙版取扱店を募集。業販価格は要問い合わせ。初回の仕入れと送料、GUARD FACTORY製品やパーツ塗装の業販についてご案内します。',
+    image: '/images/magazine/issue-02/issue-02-cover-960.webp',
+    imageAlt: 'DUST LINE 既刊の表紙（第2号）',
+    schemaType: 'WebPage',
+    modifiedDate: '2026-12-28',
+    expectedText: '取扱店募集',
+  },
+  {
     path: '/advertise/',
     source: '/?page=advertise',
     title: '創刊号の無料広告募集｜DUST LINE',

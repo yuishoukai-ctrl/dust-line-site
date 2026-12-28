@@ -7,11 +7,35 @@ import { productDescription, productSchema } from '../scripts/product-seo.mjs'
 
 const product = (slug) => guardFactoryProducts.find((item) => item.slug === slug)
 
+test('stockist page and search description keep wholesale pricing inquiry-only', async () => {
+  const page = await readFile(new URL('../src/StockistPage.jsx', import.meta.url), 'utf8')
+  const seo = await readFile(new URL('../scripts/prerender.mjs', import.meta.url), 'utf8')
+  const description = seo.match(/path: '\/stockists\/',[^}]*?description: '([^']+)'/)?.[1]
+  assert.ok(description)
+  for (const text of [page, description]) {
+    const copy = text.normalize('NFKC').replace(/\s+/gu, '')
+    assert.match(copy, /業販価格は?(?:<strong>)?要問い合わせ/)
+    assert.doesNotMatch(copy.replaceAll('店頭価格1,980円', ''), /[\d,]+円|[\d.]+掛|[\d.]+%|仕入額|完売時の差額|掛率|tradePrice/)
+  }
+})
+
+test('stockist benefits show the guard, paint example and counter photos in that order', async () => {
+  const page = await readFile(new URL('../src/StockistPage.jsx', import.meta.url), 'utf8')
+  const photos = [...page.matchAll(/file: '([^']+)',\s+alt: '([^']+)'/g)]
+  assert.equal(photos.length, 3)
+  for (const [index, keyword] of ['F450GS', 'キャリパー', '第2号'].entries()) {
+    const [, file, alt] = photos[index]
+    assert.ok(alt.includes(keyword))
+    assert.ok((await readFile(new URL('../public/images/' + file, import.meta.url))).length > 0)
+  }
+  assert.match(page, /src=\{assetPath\(photo\.file\)\} alt=\{photo\.alt\}/)
+})
+
 test('sitemap lists public sales and enquiry pages without exposing the reader', async () => {
   const xml = await readFile(new URL('../public/sitemap.xml', import.meta.url), 'utf8')
   const paths = [...xml.matchAll(/<loc>https:\/\/dustline\.jp([^<]+)<\/loc>/g)].map((m) => m[1])
   assert.equal(new Set(paths).size, paths.length)
-  for (const path of ['/magazine/issue-02/', '/contact/', '/paint/',
+  for (const path of ['/magazine/issue-02/', '/contact/', '/paint/', '/stockists/',
     ...guardFactoryProducts.map(({ slug }) => guardFactoryProductPath(slug))]) {
     assert.ok(paths.includes(path), path)
   }

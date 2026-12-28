@@ -29,6 +29,7 @@ import AnalyticsConsent from './AnalyticsConsent'
 import LineCommunity from './LineCommunity'
 import EnglishLink from './EnglishLink'
 import ContactPage from './ContactPage'
+import StockistPage from './StockistPage'
 import { membershipPath } from './lib/member-navigation'
 import { contactRecipient } from './lib/contact'
 import { trackAnalyticsEvent } from './lib/analytics'
@@ -42,6 +43,7 @@ const homePath = import.meta.env.BASE_URL
 const companyPagePath = `${homePath}company/`
 const goodsPagePath = `${homePath}goods/`
 const advertisePagePath = `${homePath}advertise/`
+const stockistPagePath = `${homePath}stockists/`
 const privacyPagePath = `${homePath}privacy/`
 const commercialDisclosurePagePath = `${homePath}commercial-disclosure/`
 const refundPolicyPagePath = `${homePath}refund-policy/`
@@ -184,6 +186,7 @@ function Header({ currentPage = null }) {
     { href: companyPagePath, label: 'DUST LINEについて', page: 'company' },
     { href: goodsPagePath, label: '公式グッズ', page: 'goods' },
     { href: advertisePagePath, label: '広告・掲載のご相談', page: 'advertise' },
+    { href: stockistPagePath, label: '紙版の取扱店募集', page: 'stockists' },
     { href: contactFormUrl, label: 'お問い合わせ', page: 'contact' },
     { href: suzuriShopUrl, label: 'グッズを購入（SUZURI）', external: true },
     { href: officialXUrl, label: '公式X', external: true },
@@ -1268,6 +1271,7 @@ function Footer({ currentPage = null }) {
         <a href={suzuriShopUrl} target="_blank" rel="noreferrer">Shop</a>
         <a href={companyPagePath} aria-current={currentPage === 'company' ? 'page' : undefined}>Company</a>
         <a href={advertisePagePath} aria-current={currentPage === 'advertise' ? 'page' : undefined}>広告募集</a>
+        <a href={stockistPagePath} aria-current={currentPage === 'stockists' ? 'page' : undefined}>取扱店募集</a>
         <a href={contactFormUrl} aria-current={currentPage === 'contact' ? 'page' : undefined}>お問い合わせ</a>
         <a href={membershipPath}>メール配信設定・退会</a>
         <a href={officialXUrl} target="_blank" rel="noreferrer" aria-label="DUST LINE公式X">Official X</a>
@@ -1396,6 +1400,7 @@ function App() {
     '/company/': 'company',
     '/goods/': 'goods',
     '/advertise/': 'advertise',
+    '/stockists/': 'stockists',
     '/privacy/': 'privacy',
     '/commercial-disclosure/': 'commercial-disclosure',
     '/refund-policy/': 'refund-policy',
@@ -1420,6 +1425,14 @@ function App() {
   if (page === 'company') return <CompanyPage />
   if (page === 'goods') return <GoodsPage />
   if (page === 'advertise') return <AdvertisePage />
+  if (page === 'stockists') return (
+    <>
+      <a className="skip-link" href="#main">本文へ移動</a>
+      <Header currentPage="stockists" />
+      <StockistPage assetPath={assetPath} contactUrl={`${magazineContactUrl}&service=stockist`} magazinePath={magazinePagePath} />
+      <Footer currentPage="stockists" />
+    </>
+  )
   if (page === 'privacy') return <PrivacyPage />
   if (page === 'commercial-disclosure') return <CommercialDisclosurePage />
   if (page === 'refund-policy') return <RefundPolicyPage />
@@ -1523,6 +1536,7 @@ function App() {
         <a className="skip-link" href="#main">本文へ移動</a>
         <Header currentPage="magazine" />
         <OffroadMagazinePage
+          stockistPath={stockistPagePath}
           assetPath={assetPath}
           signupPath={signupPagePath}
           libraryPath={libraryPagePath}
