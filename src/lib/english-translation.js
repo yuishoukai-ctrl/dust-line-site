@@ -7,6 +7,7 @@ export const officialSiteOrigin = 'https://dustline.jp'
 
 const pageAliases = {
   company: '/company/', goods: '/goods/', advertise: '/advertise/',
+  stockists: '/stockists/',
   privacy: '/privacy/', 'commercial-disclosure': '/commercial-disclosure/',
   'refund-policy': '/refund-policy/', 'digital-delivery': '/digital-delivery/',
   travel: '/travel/', build: '/build/', garage: '/garage/', gear: '/gear/',

@@ -55,6 +55,7 @@ const sections = [
 
 export default function OffroadMagazinePage({
   assetPath,
+  stockistPath = '/stockists/',
   signupPath = '/account/signup/',
   libraryPath = '/library/',
   issue02Path = '/magazine/issue-02/',
@@ -213,6 +214,10 @@ export default function OffroadMagazinePage({
           <a className="magazine-button magazine-button--dark" href={signupPath} onClick={() => trackAnalyticsEvent('signup_cta_click')}>無料会員登録で創刊号を読む <Arrow /></a>
         </div>
       </section>
+      <aside className="magazine-stockist">
+        <strong>第3号の紙版を店頭で販売してくださるお店を募集しています。</strong>
+        <a href={stockistPath}>取扱店募集の詳細を見る <Arrow /></a>
+      </aside>
     </main>
   )
 }
