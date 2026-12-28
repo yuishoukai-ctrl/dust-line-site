@@ -1,0 +1,40 @@
+name: DUST LINE 会員ログイン・販売監視
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/member-health.yml'
+      - 'scripts/monitor/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dustline-health-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  webkit:
+    name: WebKit でログインと販売を確認
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: scripts/monitor
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/monitor
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: WebKit を準備
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node node_modules/playwright-core/cli.js install --with-deps webkit
+      - name: 公式サイトの動作を確認
+        run: node health.mjs
