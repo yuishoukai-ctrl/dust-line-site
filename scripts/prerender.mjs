@@ -136,7 +136,7 @@ const routes = [
   {
     path: hotelAz.path,
     source: '/?page=shop-hotel-az',
-    title: 'HOTEL AZ｜旅の拠点になるホテルを紹介｜DUST LINE',
+    title: 'HOTEL AZの客室・朝食・料金条件｜ツーリングやイベント遠征の宿選び｜DUST LINE',
     description: hotelAz.description,
     image: `/images/${hotelAzPhotoPath('wajiro', 1668)}`,
     imageAlt: 'HOTEL AZ福岡和白店の外観。写真提供：HOTEL AZ',
@@ -169,7 +169,7 @@ const routes = [
   {
     path: '/goods/',
     source: '/?page=goods',
-    title: 'DUST LINE公式グッズ｜Tシャツ・ステッカー',
+    title: 'DUST LINE公式グッズ｜日本縦断ルート柄のTシャツとステッカー',
     description: '旅と機械、雑誌づくりから生まれたDUST LINE公式Tシャツとステッカーを紹介。SUZURIで販売しています。',
     image: '/images/goods/suzuri/dust-line-official-white-back-suzuri.webp',
     imageAlt: 'SUZURIで販売中のDUST LINE公式Tシャツ',
@@ -198,7 +198,7 @@ const routes = [
     path: '/parts/',
     source: '/?page=parts',
     title: 'Guard Factory・オリジナル部品｜DUST LINE Parts',
-    description: 'Guard Factoryのジェベル250用左右フレームガード・リアマスターシリンダーガード、ワイドステップ加工用プレートはAmazonで販売中。実物写真・仕上げ別価格・Amazon購入リンクと、O2センサーガードを含むBMW F 450 GS用ガード5種、焚き火台を紹介します。',
+    description: 'GUARD FACTORYのBMW F450GS用ガード5種、ジェベル250用ガード、ワイドステップ加工用プレート、焚き火台を紹介。装着例と価格、Amazonで購入できる製品を確認できます。',
     image: '/images/parts/guard-factory/djebel250-frame-installed-1280.webp',
     imageAlt: 'Guard Factoryのジェベル250用ガードの装着例',
     schemaType: 'CollectionPage',
@@ -218,6 +218,36 @@ const routes = [
     modifiedDate: product.collection === 'f450gs' ? '2026-12-21' : '2026-12-14',
   })),
   {
+    path: '/magazine/print/',
+    source: '/?page=print-guide',
+    title: 'DUST LINE 紙版の価格と入手方法｜編集部へのお問い合わせ',
+    description: 'オフロードバイク雑誌DUST LINEの紙版は店頭価格1,980円。店頭の冊数は限られるため、ご希望の号と冊数を編集部へお問い合わせください。第2号の内容や電子版との違いも紹介します。',
+    image: '/images/magazine/issue-03/stockist-counter-issue-02.jpg',
+    imageAlt: '店頭に並ぶDUST LINE第2号の紙版',
+    schemaType: 'WebPage',
+    expectedText: '紙版の入手方法',
+  },
+  {
+    path: '/paint/examples/',
+    source: '/?page=finish-gallery',
+    title: 'バイク部品の塗装施工例｜ホイール・ステップ・キャリパー｜DUST LINE',
+    description: 'ホイールの艶あり黒、ステップやブラケット、赤とシルバーのブレーキキャリパー。バイク部品の塗装実例を写真で比較し、部品別の料金と見積もり方法を確認できます。',
+    image: '/images/paint-service/paint-finish-wheels-black.webp',
+    imageAlt: '艶あり黒で仕上げた前後ホイール',
+    schemaType: 'CollectionPage',
+    expectedText: 'バイク部品の塗装施工例',
+  },
+  {
+    path: '/parts/f450gs/',
+    source: '/?page=f450-guide',
+    title: 'BMW F450GS用ガード5種｜装着写真と価格・適合情報｜GUARD FACTORY',
+    description: 'BMW F 450 GS用ブレーキホース分岐ガード、リアマスターシリンダーカップガード、O2センサーガードなど5種を装着位置別に紹介。実車写真と商品ごとの価格・販売状況を確認できます。',
+    image: '/images/parts/guard-factory/f450gs-cup-installed-1-1280.webp',
+    imageAlt: 'BMW F450GSのリアマスターシリンダーカップガード装着例',
+    schemaType: 'CollectionPage',
+    expectedText: 'F450GS用ガード',
+  },
+  {
     path: '/stockists/',
     source: '/?page=stockists',
     title: '第3号 紙版の取扱店募集｜DUST LINE',
@@ -231,10 +261,10 @@ const routes = [
   {
     path: '/advertise/',
     source: '/?page=advertise',
-    title: '創刊号の無料広告募集｜DUST LINE',
-    description: 'バイク、工具、溶接、塗装・鈑金など、バイクに関連する事業者向けにDUST LINE創刊号の無料広告を募集しています。',
-    image: '/images/ad-recruitment-issue-01-cover.webp',
-    imageAlt: 'DUST LINE創刊号の広告募集案内',
+    title: '広告掲載・協賛のご相談｜DUST LINE',
+    description: 'オフロードバイク雑誌DUST LINEの誌面広告・企画協賛のご相談。第3号以降の掲載枠や費用、原稿の準備について編集部へお問い合わせください。',
+    image: '/images/magazine/issue-03/stockist-counter-issue-02.jpg',
+    imageAlt: '店頭に置かれたDUST LINE第2号',
     schemaType: 'WebPage',
     expectedText: 'バイクに関わる仕事',
   },
@@ -318,7 +348,7 @@ const routes = [
   {
     path: '/articles/ktm-990-adv-s/',
     source: '/?article=ktm-990-adv-s',
-    title: 'KTM 990 ADVENTURE S（2007年型）に12年乗って分かったこと｜DUST LINE',
+    title: 'KTM 990 アドベンチャーS（2007年型）｜12年乗ったダートでの評価と3つの変更｜DUST LINE',
     description: '2007年型KTM 990 ADVENTURE Sを12年所有したライダーが語る、LC8の手応え、前後265mmの足、ダートでの走り、40Lタンクなど3つの変更。',
     image: '/images/ktm-990-adv-s/01-dirt-slide.webp',
     imageAlt: 'ダートでKTM 990 ADVENTURE Sをスライドさせるライダー',
@@ -657,6 +687,15 @@ const dumpDom = async (browserSession, url, route = null) => {
           const head = document.head
           if (!head) throw new Error('Document head unavailable')
 
+          // The build has no live catalogue. Never cache a disabled or active
+          // purchase form from this machine as the store's sales status.
+          const purchase = document.querySelector('.issue-checkout__state')
+          if (purchase) {
+            const pending = document.createElement('p')
+            pending.setAttribute('role', 'status')
+            pending.textContent = '販売状況を確認しています…'
+            purchase.replaceChildren(pending)
+          }
           document.title = metadata.title
           Array.from(head.querySelectorAll('title')).slice(1).forEach((element) => element.remove())
 
@@ -783,7 +822,7 @@ const pageSchema = (route) => {
       description: route.description,
       image: [image],
       datePublished: route.publishedDate ?? publishedDate,
-      dateModified: route.modifiedDate ?? modifiedDate,
+      dateModified: modifiedByPath.get(route.path) ?? route.modifiedDate ?? modifiedDate,
       articleSection: route.section,
       inLanguage: 'ja-JP',
       author: route.author ?? { '@type': 'Organization', name: 'DUST LINE編集部', url: `${siteOrigin}/company/` },
@@ -866,6 +905,7 @@ const verifyOutput = (documentState, route) => {
 
 // Prevent public product/issue pages from disappearing, and keep private routes out.
 const sitemap = await readFile(join(distDir, 'sitemap.xml'), 'utf8')
+const modifiedByPath = new Map([...sitemap.matchAll(/<loc>https:\/\/dustline\.jp([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map(([, path, date]) => [path, date]))
 const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
 const expected = routes.filter((route) => route.sitemap !== false && !route.robots?.includes('noindex'))
   .map((route) => absoluteUrl(route.path))

@@ -9,16 +9,24 @@ import {transformWithOxc} from 'vite'
 import * as checkout from '../src/lib/issue-checkout.js'
 import * as navigation from '../src/lib/member-navigation.js'
 
-async function markup({enabled=false,saleOpen=false,search=''}={}) {
+async function markup({enabled=false,saleOpen=false,saleStatus,search=''}={}) {
   const source=await readFile(new URL('../src/IssueCheckout.jsx',import.meta.url),'utf8')
   const transformed=await transformWithOxc(source,'IssueCheckout.jsx',{jsx:{runtime:'automatic'}})
   const context=vm.createContext({window:{location:{search}},URLSearchParams})
-  const imports={react:React,'react/jsx-runtime':jsxRuntime,'./lib/supabaseClient':{supabase:null},'./lib/issue-checkout':checkout,'./lib/member-navigation':navigation,'./issue-checkout.css':{}}
+  const imports={'./lib/analytics':{recordIssueCheckout(){},confirmIssueCheckout(){}},react:React,'react/jsx-runtime':jsxRuntime,'./lib/supabaseClient':{supabase:null},'./lib/issue-checkout':checkout,'./lib/member-navigation':navigation,'./issue-checkout.css':{}}
   const module=new vm.SourceTextModule(transformed.code,{context,initializeImportMeta:meta=>{meta.env={VITE_ISSUE_PAYMENTS_ENABLED:enabled?'true':'false',DEV:false}}})
   await module.link(specifier=>{const values=imports[specifier];assert.ok(values,`unexpected dependency ${specifier}`);return new vm.SyntheticModule(Object.keys(values),function(){for(const [key,value] of Object.entries(values))this.setExport(key,value)},{context})})
   await module.evaluate()
-  return renderToStaticMarkup(React.createElement(module.namespace.default,{saleOpen}))
+  return renderToStaticMarkup(React.createElement(module.namespace.default,{saleOpen,saleStatus}))
 }
+
+test('checking and failed lookups do not report closed sales or enable checkout', async () => {
+  for (const [saleStatus, label] of [['checking', '販売状況を確認しています'], ['unavailable', '販売状況を確認できませんでした']]) {
+    const html = await markup({enabled:true, saleStatus})
+    assert.ok(html.includes(label))
+    assert.doesNotMatch(html, /現在は購入できません|type="checkbox"|購入手続きへ/)
+  }
+})
 
 test('closed sales show a disabled purchase and keep library/terms links',async()=>{
   const html=await markup()
@@ -70,7 +78,8 @@ test('only the published issue with the exact advertised price opens checkout',a
   for(const [data,error,expected] of [[row,null,true],[null,null,false],[row,new Error(),false],
     [{...row,status:'upcoming'},null,false],[{...row,price_jpy:1500},null,false],[{...row,currency:'USD'},null,false]]){
     const client={from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data,error})})})})}
-    assert.equal(await checkout.isIssue02OnSale(client),expected)
+    if (error) await assert.rejects(checkout.isIssue02OnSale(client), /Catalogue unavailable/)
+    else assert.equal(await checkout.isIssue02OnSale(client),expected)
   }
   assert.equal(checkout.paidIssueMetadata({...record,published_at:'2026-12-24T15:00:00Z'}).releaseDate,'2026-12-25')
 })

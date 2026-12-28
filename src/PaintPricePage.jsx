@@ -37,8 +37,9 @@ const CATEGORY_ORDER = ['powder-coating', 'gunkote', 'cerakote', 'other']
 
 const paintAsset = (filename) => `${import.meta.env.BASE_URL}images/paint-service/${filename}`
 
-const RECENT_FINISHES = [
+export const RECENT_FINISHES = [
   {
+    key: 'wheels',
     className: 'paint-price__work-item--wheels',
     image: paintAsset('paint-finish-wheels-black.webp'),
     width: 1477,
@@ -48,6 +49,7 @@ const RECENT_FINISHES = [
     alt: '艶あり黒で塗装された前後のモーターサイクルホイール',
   },
   {
+    key: 'parts',
     className: 'paint-price__work-item--parts',
     image: paintAsset('paint-finish-parts-black.webp'),
     width: 1108,
@@ -57,6 +59,7 @@ const RECENT_FINISHES = [
     alt: '艶あり黒で塗装されたステップ、ブラケット、キャリア部品',
   },
   {
+    key: 'silver',
     className: 'paint-price__work-item--silver',
     image: paintAsset('paint-finish-caliper-silver.webp'),
     width: 1108,
@@ -66,6 +69,7 @@ const RECENT_FINISHES = [
     alt: 'シルバーで塗装されたモーターサイクル用ブレーキキャリパー',
   },
   {
+    key: 'red',
     className: 'paint-price__work-item--red',
     image: paintAsset('paint-finish-caliper-red.webp'),
     width: 1108,
@@ -172,7 +176,7 @@ export default function PaintPricePage({ formUrl }) {
           <p className="paint-price__eyebrow">DUST LINE GARAGE / PAINT REQUEST</p>
           <h1><span>走る部品を、</span><span>もう一度</span><span>仕上げる。</span></h1>
           <p className="paint-price__lead">
-            パウダーコート、ガンコート、セラコート。
+            バイク部品のパウダーコート、ガンコート、セラコートの料金と施工例。
             部品の用途と状態から、必要な仕上げを選びます。
           </p>
           <a className="paint-price__hero-cta" href={formUrl}>
@@ -202,6 +206,28 @@ export default function PaintPricePage({ formUrl }) {
           </figcaption>
         </figure>
         <div className="paint-price__hero-mark" aria-hidden="true">PAINT</div>
+      </section>
+
+      <section className="paint-quick-wrap" aria-labelledby="paint-examples-title">
+        <div className="paint-quick">
+          <h2 id="paint-examples-title">バイク部品の塗装料金と施工例</h2>
+          <p>税込・部品単体・標準ブラック系・通常マスキングの参考価格です。形状や下地の状態で費用が変わります。</p>
+          <div className="paint-quick-grid">
+            {['powder-wheel-single', 'gunkote-radiator-s', 'cerakote-exhaust-1'].map(id => {
+              const item = publishedItems.find(row => row.id === id)
+              if (!item) return null
+              return <a key={id} href={'#paint-' + item.category}>
+                <small>{CATEGORY_META[item.category].label} ↓</small>
+                <strong>{item.item_name_ja}</strong><b>{item.price_text_ja}</b>
+                <small>{item.note_ja}</small>
+              </a>
+            })}
+          </div>
+          <div className="paint-quick-links">
+            <a href="/paint/examples/">ホイール・キャリパーの施工例を見る →</a>
+            <a href="/articles/powder-coat-pannier-stay/">パニアステーの塗装記事を読む →</a>
+          </div>
+        </div>
       </section>
 
       <section className="paint-price__work" aria-labelledby="paint-work-title">

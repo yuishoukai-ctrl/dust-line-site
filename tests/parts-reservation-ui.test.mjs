@@ -21,10 +21,11 @@ async function markup(enabled = true, slug = 'f450gs-radiator-guard') {
   await module.evaluate()
   return renderToStaticMarkup(React.createElement(module.namespace.default, { product: { slug, name: '対象商品', priceLabel: '12,800円', priceNote: '税込・販売予定価格' }, contactUrl: 'https://example.invalid/contact' }))
 }
-test('only the two selected products expose a form and disabled feature stays closed', async () => {
+test('only the radiator exposes a form and disabled feature stays closed', async () => {
   assert.equal(await markup(false), '')
   assert.equal(await markup(true, 'f450gs-hose-guard'), '')
-  assert.ok((await markup(true, 'f450gs-rear-master-cylinder-guard')).includes('無料で、仮予約する。'))
+  assert.equal(await markup(true, 'f450gs-rear-master-cylinder-guard'), '')
+  assert.ok((await markup(true, 'f450gs-radiator-guard')).includes('無料で、仮予約する。'))
 })
 test('guest reservation requires consent and avoids payment/address/password collection', async () => {
   const html = await markup()

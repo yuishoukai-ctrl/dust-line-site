@@ -30,6 +30,7 @@ import LineCommunity from './LineCommunity'
 import EnglishLink from './EnglishLink'
 import ContactPage from './ContactPage'
 import StockistPage from './StockistPage'
+import { F450Guide, FinishGallery, PrintGuide } from './ReaderGuides'
 import { membershipPath } from './lib/member-navigation'
 import { contactRecipient } from './lib/contact'
 import { trackAnalyticsEvent } from './lib/analytics'
@@ -563,7 +564,7 @@ function GoodsPage() {
           <div className="goods-page__hero-inner reveal">
             <p className="eyebrow">DUST LINE / OFFICIAL GOODS</p>
             <p className="goods-page__status">ONLINE STORE / NOW OPEN</p>
-            <h1><span>公式ショップ、</span><span>公開。</span></h1>
+            <h1><span>公式ショップ</span><span>日本縦断Tシャツ</span></h1>
             <p className="goods-page__lead">
               旅と機械、雑誌づくりから生まれたDUST LINEの公式グッズを、SUZURIで販売しています。
               商品の価格、サイズ、発送予定はショップの商品ページでご確認ください。
@@ -637,7 +638,7 @@ function GoodsPage() {
 function AdvertisePage() {
   useEffect(() => {
     const previousTitle = document.title
-    document.title = '創刊号 広告募集 | DUST LINE'
+    document.title = '広告掲載・協賛のご相談｜DUST LINE'
     window.scrollTo(0, 0)
     return () => { document.title = previousTitle }
   }, [])
@@ -659,10 +660,10 @@ function AdvertisePage() {
         <section className="advertise-hero">
           <div className="advertise-hero__word" aria-hidden="true">PARTNERS</div>
           <div className="advertise-hero__copy reveal">
-            <p className="eyebrow">DUST LINE / ISSUE 01 AD PARTNERS</p>
-            <p className="advertise-hero__status">創刊号 / 掲載料無料</p>
+            <p className="eyebrow">DUST LINE / AD PARTNERS</p>
+            <p className="advertise-hero__status">第3号以降の広告掲載・協賛</p>
             <h1>バイクに関わる仕事を、<br />誌面へ。</h1>
-            <p>創刊号に掲載する、バイク関連事業者様の広告を募集しています。広告掲載料は無料です。</p>
+            <p>DUST LINEでは、バイクの旅や整備を支えるお店、メーカーの皆様から、誌面広告や企画協賛のご相談を受け付けています。</p>
             <div className="advertise-hero__actions">
               <a className="button button--accent" href={advertiseContactUrl}>掲載を相談する <ArrowIcon /></a>
               <a className="text-link" href={officialXUrl} target="_blank" rel="noreferrer">公式Xを見る <ArrowIcon /></a>
@@ -675,20 +676,20 @@ function AdvertisePage() {
           <header className="advertise-intro reveal">
             <div className="section-label"><span>01</span><span>PARTNERS WANTED</span></div>
             <div>
-              <p>FREE MAGAZINE / FREE AD SPACE</p>
-              <h2 id="advertise-title">創刊号、無料。<br />広告掲載も、無料。</h2>
+              <p>DUST LINE / PARTNERSHIP</p>
+              <h2 id="advertise-title">どんな読者に、<br />何を届けたいですか。</h2>
               <p>DUST LINEの誌面を通して、読者に知ってほしい店、技術、道具、サービスをご紹介ください。規模の大小を問わず、バイクに関わる事業者様からのご相談を受け付けています。</p>
             </div>
           </header>
 
           <figure className="advertise-visual reveal">
             <img
-              src={assetPath('ad-recruitment-issue-01-cover.webp')}
-              alt="DUST LINE創刊号の無料広告募集。創刊号表紙と募集対象業種を掲載した案内画像"
+              src={assetPath('magazine/issue-03/stockist-counter-issue-02.jpg')}
+              width="1567" height="1045" alt="バイク用品カタログと並んで店頭に置かれたDUST LINE第2号"
               loading="eager"
               decoding="async"
             />
-            <figcaption>ISSUE 01 / AD PARTNERS WANTED</figcaption>
+            <figcaption>DUST LINE / ISSUE 02</figcaption>
           </figure>
 
           <section className="advertise-categories" aria-labelledby="advertise-categories-title">
@@ -709,11 +710,11 @@ function AdvertisePage() {
 
           <section className="advertise-details" aria-labelledby="advertise-details-title">
             <div className="advertise-details__heading reveal">
-              <p>ISSUE 01 / CONDITIONS</p>
+              <p>ADVERTISING / CONDITIONS</p>
               <h2 id="advertise-details-title">掲載について。</h2>
             </div>
             <dl className="advertise-details__list reveal">
-              <div><dt>掲載料</dt><dd>創刊号の広告掲載料は無料です。</dd></div>
+              <div><dt>掲載料</dt><dd>ご希望の掲載号、内容、誌面の大きさを伺い、掲載条件や費用を個別にご案内します。</dd></div>
               <div><dt>募集対象</dt><dd>バイク、工具、部品製作、溶接、塗装・鈑金、ツーリングなど、バイクに関連する事業者様。</dd></div>
               <div><dt>掲載枠</dt><dd>誌面の掲載枠には限りがあります。ご相談の受付順や内容により、掲載できない場合があります。</dd></div>
               <div><dt>掲載内容</dt><dd>店名・事業内容・WebサイトやSNS・写真・ロゴ・読者へ伝えたいことなど。原稿が未完成でもご相談いただけます。</dd></div>
@@ -808,7 +809,8 @@ function GarageServices() {
         <div className="home-garage__links">
           <a href={`${partsPagePath}#guard-factory`}>ジェベル250 <ArrowIcon /></a>
           <a href={`${partsPagePath}#lineup`}>BMW F 450 GS <ArrowIcon /></a>
-          <a href={guardFactoryPath}>ガードファクトリーとは？ <ArrowIcon /></a>
+          <a href={`${homePath}parts/f450gs/`}>F450GS用ガードの装着例 <ArrowIcon /></a>
+            <a href={guardFactoryPath}>ガードファクトリーとは？ <ArrowIcon /></a>
         </div>
         <a className="button" href={partsPagePath}>全製品を見る <ArrowIcon /></a>
       </div>
@@ -903,7 +905,7 @@ function PrivacyPage() {
                 <p>サイト内のお問い合わせは、Cloudflareのメール送信機能を通じてDUST LINEのGmailの窓口へ届け、回答と対応の管理に利用します。</p>
                 <p>会員登録では、メールアドレス、認証情報、登録日時、ログインに必要な技術情報を取り扱います。ニュースレターは現在準備中であり、広告・案内メールの受信は会員登録とは分離して扱います。</p>
                 <p>部品の無料仮予約では、商品、希望数量、氏名、メールアドレス、受付日時、同意した条件の版を取り扱います。仮予約の管理と、その商品に関する販売条件・発送時期のご案内に利用し、広告メールの登録は行いません。この段階では住所やカード情報を取得しません。</p>
-                <p>利用者が「許可する」を選んだ場合に限り、Google Analytics 4を使用して、会員登録ページの表示、登録ボタンのクリック、登録手続きの進行状況などを計測します。当サイトが設定する計測イベントには、メールアドレス、パスワード、認証コード、ユーザーID、入力内容を含めません。許可しない場合、Google Analyticsのタグは読み込まれません。</p>
+                <p>利用者が「許可する」を選んだ場合に限り、Google Analytics 4を使用して、公開ページの閲覧、登録手続きの進行状況、電子版の購入手続きの開始と完了、Amazonへの移動、塗装見積もりや紙版などのお問い合わせの送信完了を計測します。電子版の決済結果を照合するため、同じタブ内に注文番号を一時保存します。当サイトが設定する計測イベントには、注文番号、メールアドレス、パスワード、認証コード、ユーザーID、入力内容を含めません。許可しない場合、Google Analyticsのタグは読み込まれません。</p>
                 <p>ただし、サイトや外部フォームの提供事業者が、サービスの維持や安全確保のためにアクセス情報等を取り扱う場合があります。詳細は各事業者の方針をご確認ください。</p>
               </div>
             </section>
@@ -1271,7 +1273,8 @@ function Footer({ currentPage = null }) {
         <a href={suzuriShopUrl} target="_blank" rel="noreferrer">Shop</a>
         <a href={companyPagePath} aria-current={currentPage === 'company' ? 'page' : undefined}>Company</a>
         <a href={advertisePagePath} aria-current={currentPage === 'advertise' ? 'page' : undefined}>広告募集</a>
-        <a href={stockistPagePath} aria-current={currentPage === 'stockists' ? 'page' : undefined}>取扱店募集</a>
+        <a href={`${homePath}magazine/print/`}>紙版の入手方法</a>
+          <a href={stockistPagePath} aria-current={currentPage === 'stockists' ? 'page' : undefined}>取扱店募集</a>
         <a href={contactFormUrl} aria-current={currentPage === 'contact' ? 'page' : undefined}>お問い合わせ</a>
         <a href={membershipPath}>メール配信設定・退会</a>
         <a href={officialXUrl} target="_blank" rel="noreferrer" aria-label="DUST LINE公式X">Official X</a>
@@ -1401,6 +1404,9 @@ function App() {
     '/goods/': 'goods',
     '/advertise/': 'advertise',
     '/stockists/': 'stockists',
+    '/parts/f450gs/': 'f450-guide',
+    '/paint/examples/': 'finish-gallery',
+    '/magazine/print/': 'print-guide',
     '/privacy/': 'privacy',
     '/commercial-disclosure/': 'commercial-disclosure',
     '/refund-policy/': 'refund-policy',
@@ -1425,6 +1431,20 @@ function App() {
   if (page === 'company') return <CompanyPage />
   if (page === 'goods') return <GoodsPage />
   if (page === 'advertise') return <AdvertisePage />
+  const guide = new Map([
+    ['f450-guide', [F450Guide, 'parts']],
+    ['finish-gallery', [FinishGallery, 'paint']],
+    ['print-guide', [PrintGuide, 'magazine']],
+  ]).get(page)
+  if (guide) {
+    const [Guide, section] = guide
+    return <>
+      <a className="skip-link" href="#main">本文へ移動</a>
+      <Header currentPage={section} />
+      <Guide assetPath={assetPath} basePath={homePath} paintFormUrl={paintFormUrl} />
+      <Footer currentPage={section} />
+    </>
+  }
   if (page === 'stockists') return (
     <>
       <a className="skip-link" href="#main">本文へ移動</a>

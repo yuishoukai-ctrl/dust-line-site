@@ -57,9 +57,13 @@ export default function Issue02ProductPage({
   digitalDeliveryPath = '/digital-delivery/',
   contactUrl = '/contact/?topic=magazine',
 }) {
-  const [saleOpen, setSaleOpen] = useState(false)
+  const [saleStatus, setSaleStatus] = useState('checking')
+  const saleOpen = saleStatus === 'open'
   useEffect(() => {
-    if (!issuePaymentsEnabled || !supabase) return undefined
+    if (!issuePaymentsEnabled || !supabase) {
+      setSaleStatus(issuePaymentsEnabled ? 'unavailable' : 'closed')
+      return undefined
+    }
     let active = true
     let pending = false
     const refresh = async () => {
@@ -67,9 +71,9 @@ export default function Issue02ProductPage({
       pending = true
       try {
         const open = await isIssue02OnSale(supabase)
-        if (active) setSaleOpen(open)
+        if (active) setSaleStatus(open === true ? 'open' : 'closed')
       } catch {
-        if (active) setSaleOpen(false)
+        if (active) setSaleStatus('unavailable')
       } finally {
         pending = false
       }
@@ -120,6 +124,7 @@ export default function Issue02ProductPage({
           </p>
           <div className="issue-product__shortcuts">
             <a className="issue-product__contents-link" href="#issue-02-contents">目次を見る <Arrow /></a>
+            <a className="issue-product__contents-link" href="/magazine/print/">紙版の入手方法 <Arrow /></a>
             {saleOpen
               ? <a className="issue-product__contents-link" href="#issue-02-purchase">購入・閲覧へ <Arrow /></a>
               : <a className="issue-product__contents-link" href={productSignupPath} onClick={() => trackAnalyticsEvent('signup_cta_click')}>無料会員登録 <Arrow /></a>}
@@ -133,7 +138,7 @@ export default function Issue02ProductPage({
           </dl>
 
           <div className="issue-product__actions" id="issue-02-purchase">
-            <IssueCheckout saleOpen={saleOpen} />
+            <IssueCheckout saleOpen={saleOpen} saleStatus={saleStatus} />
           </div>
           {saleOpen && <p className="issue-product__purchase-note">
             購入済みの方は<a href="/library/">マイライブラリ</a>から第2号を開けます。

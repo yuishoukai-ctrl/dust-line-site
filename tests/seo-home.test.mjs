@@ -52,11 +52,11 @@ test('reservation metadata distinguishes the Djebel launch from provisional F 45
   assert.doesNotMatch(productDescription(product('f450gs-indicator-guard'), true), /仮予約受付中/)
 })
 
-test('F 450 GS lists five tested guards and accepts reservations for only two', async () => {
+test('F 450 GS lists five tested guards and keeps provisional reservations only for the radiator', async () => {
   const guards = guardFactoryProducts.filter(({ collection }) => collection === 'f450gs')
   assert.equal(guards.length, 5)
   const reservable = guards.filter((item) => productDescription(item, true).includes('無料仮予約受付中'))
-  assert.deepEqual(reservable.map(({ slug }) => slug).sort(), ['f450gs-radiator-guard', 'f450gs-rear-master-cylinder-guard'])
+  assert.deepEqual(reservable.map(({ slug }) => slug).sort(), ['f450gs-radiator-guard'])
   for (const item of guards) {
     assert.match(productDescription(item, true), /実車で適合を確認済み/)
     assert.doesNotMatch(JSON.stringify(item), /実車適合は未確認|適合・取付条件は確認中|実車確認後/)
@@ -76,6 +76,42 @@ test('F 450 GS lists five tested guards and accepts reservations for only two', 
       assert.equal(data.toString('ascii', 8, 12), 'WEBP')
     }
   }
+})
+
+test('installed F450GS guards show matching photographs, price and purchase link without reservations', async () => {
+  for (const [slug, asin, price, count] of [
+    ['f450gs-rear-master-cylinder-guard','B0HXXMBLCY',4980,5],
+    ['f450gs-brake-hose-guard','B0HXXK2BVF',3980,1],
+  ]) {
+    const item = product(slug)
+    assert.equal(item.development,false)
+    assert.equal(item.amazonOffers.length,1)
+    assert.equal(item.amazonOffers[0].asin,asin)
+    assert.equal(item.priceLabel,item.amazonOffers[0].priceLabel)
+    assert.match(productDescription(item,true),/Amazonで販売中/)
+    assert.doesNotMatch(productDescription(item,true),/開発中|予定|仮予約|未定/)
+    const schema = productSchema(item,'https://dustline.jp' + guardFactoryProductPath(slug),'photo.webp')
+    assert.equal(schema.offers[0].price,price)
+    assert.equal(schema.offers[0].url,'https://www.amazon.co.jp/dp/'+asin)
+    assert.equal(item.photos.filter(p=>p.imageLabel==='実車装着例').length,count)
+    for (const p of item.photos.slice(0,count)) {
+      for(const w of [640,p.width]) {
+        const b=await readFile(new URL('../public/images/parts/guard-factory/'+p.name+'-'+w+'.webp',import.meta.url))
+        assert.equal(b.toString('ascii',8,12),'WEBP')
+      }
+    }
+  }
+})
+
+test('reader guides are canonical, indexed and reachable without publishing trade prices', async () => {
+  const files = await Promise.all(['src/main.jsx','scripts/prerender.mjs','public/route-compat.js','src/lib/english-translation.js','public/sitemap.xml'].map(path=>readFile(new URL('../'+path,import.meta.url),'utf8')))
+  for(const path of ['/paint/examples/','/parts/f450gs/','/magazine/print/']) {
+    for(const text of files) assert.ok(text.includes(path),path)
+  }
+  const page = await readFile(new URL('../src/ReaderGuides.jsx',import.meta.url),'utf8')
+  assert.match(page,/topic=magazine&service=print/)
+  assert.match(page,/店頭価格 1,980円/)
+  assert.doesNotMatch(page,/業販価格|掛率|モトラッド静岡/)
 })
 
 test('prerender and client require the same complete reservation setup', () => {

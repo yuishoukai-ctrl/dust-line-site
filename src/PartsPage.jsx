@@ -10,7 +10,7 @@ function PartsArrow() {
 function PartsModelChooser() {
   const models = [
     { collection: 'djebel250', label: 'ジェベル250', english: 'DJEBEL 250', href: '#guard-factory', state: '左右フレーム・リアマスターはAmazonで販売中' },
-    { collection: 'f450gs', label: 'BMW F 450 GS', english: 'BMW F 450 GS', href: '#lineup', state: '写真・開発イメージ' },
+    { collection: 'f450gs', label: 'BMW F 450 GS', english: 'BMW F 450 GS', href: '#lineup', state: '実車装着例・製品情報' },
     { collection: 'fabrication', label: '加工用パーツ', english: 'FABRICATION', href: '#fabrication', state: 'プレートをAmazonで販売中・加工依頼受付' },
     { collection: 'outdoor', label: 'アウトドア用品', english: 'OUTDOOR', href: '#outdoor', state: 'ステンレス焚き火台' },
   ]
