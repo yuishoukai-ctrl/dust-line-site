@@ -1,4 +1,4 @@
-export const partsReservationSlugs = new Set(['f450gs-radiator-guard', 'f450gs-rear-master-cylinder-guard'])
+export const partsReservationSlugs = new Set(['f450gs-radiator-guard'])
 export const partsReservationPolicy = '2026-10-13-v1'
 export function reservationRequestId(cryptoApi = globalThis.crypto) {
   if (typeof cryptoApi?.randomUUID === 'function') return cryptoApi.randomUUID()

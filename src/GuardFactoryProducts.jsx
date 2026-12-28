@@ -1,3 +1,4 @@
+import { trackAnalyticsEvent } from './lib/analytics'
 import { useEffect, useState } from 'react'
 import { productStatus, productTitle, guardFactoryProducts, guardFactoryProductPath, guardFactoryPhotoPath, guardFactoryAmazonUrl } from './guard-factory-products'
 import PartsReservationForm, { canReservePart } from './PartsReservationForm'
@@ -35,7 +36,7 @@ export function AmazonPurchaseLinks({ product }) {
   if (!product.amazonOffers?.length) return null
   return <div className="gf-amazon" role="group" aria-label={`${product.name}をAmazonで購入`}>
     <p className="gf-amazon__label">Amazonで購入</p>
-    {product.amazonOffers.map((offer) => <a className="gf-amazon__link" key={offer.asin} href={guardFactoryAmazonUrl(offer.asin)} target="_blank" rel="noopener noreferrer" aria-label={`${product.name} ${offer.label} ${offer.priceLabel}をAmazonで購入（別タブで開きます）`}>
+    {product.amazonOffers.map((offer) => <a className="gf-amazon__link" key={offer.asin} onClick={() => trackAnalyticsEvent('amazon_product_click', product.slug)} href={guardFactoryAmazonUrl(offer.asin)} target="_blank" rel="noopener noreferrer" aria-label={`${product.name} ${offer.label} ${offer.priceLabel}をAmazonで購入（別タブで開きます）`}>
       <span>{offer.label}</span><strong>{offer.priceLabel} <span aria-hidden="true">↗</span></strong>
     </a>)}
   </div>
@@ -54,7 +55,7 @@ export function GuardFactoryLineup({ assetPath, basePath, collection = 'djebel25
     <section className={`gf-lineup${isCad ? ' gf-lineup--cad' : ''}`} id={sectionId} aria-labelledby={compactHeading ? undefined : `${sectionId}-title`} aria-label={compactHeading ? collectionLabel : undefined} tabIndex={-1}>
       {!compactHeading && <header className="gf-lineup__head reveal">
         <div><p className="gf-eyebrow">GUARD FACTORY / {isCad ? 'BMW F 450 GS' : 'DJEBEL 250'}</p><h2 id={`${sectionId}-title`}>{isCad ? <>F 450 GSに、<br />{products.length}つのガード。</> : <>ジェベル250に、<br />{products.length}つのガード。</>}</h2></div>
-        <div className="gf-lineup__brand"><GuardFactoryLogo assetPath={assetPath} /><p>{isCad ? <>販売準備中の{products.length}商品を、写真と開発イメージで紹介。<br />販売予定価格と製品情報を、商品ごとにご案内します。</> : <>ガードファクトリーの製品情報と実画像。<br />仕様・適合条件を、商品ごとにご案内します。</>}</p></div>
+        <div className="gf-lineup__brand"><GuardFactoryLogo assetPath={assetPath} /><p>{isCad ? <>実車で適合を確認した{products.length}製品の価格と受付状況をご案内します。<br /><a className="gf-text-link" href={basePath + 'parts/f450gs/'}>F450GSのガードを装着位置で選ぶ →</a></> : <>ガードファクトリーの製品情報と実画像。<br />仕様・適合条件を、商品ごとにご案内します。</>}</p></div>
       </header>}
       <nav className="gf-lineup__navigation" aria-label={`${collectionLabel}の商品一覧から移動`}>
         <a href="#parts-models">{isOutdoor ? 'カテゴリを選び直す' : '車種を選び直す'} <span aria-hidden="true">↑</span></a>
@@ -76,7 +77,7 @@ export function GuardFactoryLineup({ assetPath, basePath, collection = 'djebel25
               <AmazonPurchaseLinks product={product} />
               {product.shippingEstimate && <p>発送予定：{product.shippingEstimate}<br />製作状況により変更になる場合があります。</p>}
               <div className="gf-card__actions">
-                <a className="gf-text-link" href={guardFactoryProductPath(product.slug, basePath)}>{isCad ? product.imageKind === 'photo' ? '実物写真・開発情報を見る' : 'CAD画像・開発情報を見る' : '仕様・商品情報を見る'} <span aria-hidden="true">→</span></a>
+                <a className="gf-text-link" href={guardFactoryProductPath(product.slug, basePath)}>{product.amazonOffers?.length && isCad ? '装着写真・仕様を見る' : isCad ? product.imageKind === 'photo' ? '実物写真・開発情報を見る' : 'CAD画像・開発情報を見る' : '仕様・商品情報を見る'} <span aria-hidden="true">→</span></a>
                 {canReservePart(product) && <a className="gf-text-link gf-card__reserve" href={`${guardFactoryProductPath(product.slug, basePath)}#gf-reservation`}>無料仮予約へ <span aria-hidden="true">→</span></a>}
               </div>
               {product.service && <p className="gf-card__service">加工依頼：{product.service.priceLabel}<br />{product.service.includes}</p>}
@@ -146,6 +147,7 @@ export default function GuardFactoryProductPage({ slug, assetPath, basePath, con
             {canReservePart(product) && <a className="gf-button" href="#gf-reservation">無料で仮予約する <span aria-hidden="true">↓</span></a>}
             <a className={hasAmazonOffers ? 'gf-text-link' : 'gf-button'} href={contactUrl}>{isOutdoor ? '購入について問い合わせる' : '適合・販売について問い合わせる'} <span aria-hidden="true">→</span></a>
             <a className="gf-text-link" href="#gf-specifications">{product.compactDetails ? '製品情報を見る' : product.development ? '開発情報と確認事項を見る' : '仕様と取付条件を確認する'} <span aria-hidden="true">↓</span></a>
+            {product.collection === 'f450gs' && <a className="gf-text-link" href={basePath + 'parts/f450gs/'}>F450GS用ガード5種の装着位置と価格 →</a>}
             {product.launchArticlePath && (
               <a className="gf-text-link" href={`${basePath}${product.launchArticlePath.slice(1)}`}>実走テストと予約案内を読む <span aria-hidden="true">→</span></a>
             )}
@@ -162,7 +164,7 @@ export default function GuardFactoryProductPage({ slug, assetPath, basePath, con
           <div><dt>仕上げ</dt><dd>{product.finish}</dd></div>
           <div><dt>商品構成</dt><dd>{product.configuration}</dd></div>
           <div><dt>同梱品</dt><dd>{product.included}</dd></div>
-          <div><dt>重量・寸法</dt><dd>{product.dimensions || '確認中'}</dd></div>
+          {(product.dimensions || !hasAmazonOffers) && <div><dt>重量・寸法</dt><dd>{product.dimensions || '確認中'}</dd></div>}
           <div><dt>在庫・納期</dt><dd>{hasAmazonOffers ? 'Amazonの商品ページでご確認ください。' : product.shippingEstimate ? <>在庫：確認中<br />発送予定：{product.shippingEstimate}<small>製作状況により変更になる場合があります。</small></> : '確認中'}</dd></div>
           <div><dt>保証・返品条件</dt><dd>{hasAmazonOffers ? 'Amazonの商品ページ・注文画面に記載の条件をご確認ください。' : '確認中。販売開始前にご案内します。'}</dd></div>
           </>}

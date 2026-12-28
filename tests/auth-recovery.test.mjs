@@ -145,7 +145,13 @@ async function loadAnalytics({ consent = 'granted', gtag, storageThrows = false,
   const calls = []
   const scripts = []
   let savedConsent = consent
+  const session = new Map()
   const window = {
+    sessionStorage: {
+      getItem(key) { return session.get(key) ?? null },
+      setItem(key, value) { session.set(key, value) },
+      removeItem(key) { session.delete(key) },
+    },
     localStorage: {
       getItem() { if (storageThrows) throw new Error('blocked storage'); return savedConsent },
       setItem(_key, value) { if (storageThrows) throw new Error('blocked storage'); savedConsent = value },
@@ -157,7 +163,7 @@ async function loadAnalytics({ consent = 'granted', gtag, storageThrows = false,
     createElement() { return { dataset: {} } },
     head: { appendChild(script) { if (appendThrows) throw new Error('blocked script'); scripts.push(script) } },
   }
-  const context = vm.createContext({ window, document, CustomEvent: class {}, Date })
+  const context = vm.createContext({ window, document, CustomEvent: class {}, Date, URL })
   const module = new vm.SourceTextModule(analyticsSource, {
     context,
     initializeImportMeta(meta) { meta.env = { VITE_GA4_MEASUREMENT_ID: 'G-QATEST' } },
@@ -190,6 +196,7 @@ for (const consent of [null, 'denied']) {
 
 test('analytics: granted consent sends only allowlisted events with existing privacy options', async () => {
   const fixture = await loadAnalytics()
+  fixture.window.location = { pathname: '/account/signup/' }
   assert.equal(fixture.analytics.trackAnalyticsEvent('signup_code_sent'), true)
   assert.equal(fixture.analytics.trackAnalyticsEvent('email@example.invalid'), false)
   assert.equal(fixture.scripts.length, 1)
@@ -203,20 +210,104 @@ test('analytics: granted consent sends only allowlisted events with existing pri
   assert.equal(fixture.calls.filter(([name]) => name === 'event').length, 1)
 })
 
+test('analytics: opt-in after mount sends one canonical page view and ignores private data', async () => {
+  const {analytics, calls, window, scripts} = await loadAnalytics({consent:null})
+  window.location = { pathname:'/contact/', search:'?topic=parts&service=paint&note=private', hash:'#private' }
+  assert.equal(analytics.initializeAnalytics('/contact/'), false)
+  assert.equal(analytics.trackAnalyticsEvent('paint_quote_sent'), false)
+  assert.equal(calls.length,0)
+  analytics.setAnalyticsConsent('granted')
+  analytics.initializeAnalytics('/contact/')
+  assert.equal(scripts.length,1)
+  const events = () => calls.filter(([type]) => type === 'event')
+  assert.equal(events().length,1)
+  assert.equal(events()[0][1],'page_view')
+  assert.equal(events()[0][2].page_location,'https://dustline.jp/contact/')
+  assert.equal(analytics.trackAnalyticsEvent('paint_quote_sent'),true)
+  assert.equal(analytics.trackAnalyticsEvent('print_inquiry_sent'),true)
+  assert.equal(analytics.trackAnalyticsEvent('stockist_inquiry_sent'),true)
+  assert.equal(analytics.trackAnalyticsEvent('ad_inquiry_sent'),true)
+  assert.equal(analytics.trackAnalyticsEvent('issue02_checkout_start'),true)
+  assert.equal(analytics.trackAnalyticsEvent('amazon_product_click','f450gs-brake-hose-guard'),true)
+  assert.equal(events().at(-1)[2].product_slug,'f450gs-brake-hose-guard')
+  assert.equal(analytics.trackAnalyticsEvent('amazon_product_click','private@example.invalid'),false)
+  assert.equal(analytics.trackAnalyticsEvent('page_view'),false)
+  assert.doesNotMatch(JSON.stringify(calls),/private|topic=|service=/)
+  analytics.setAnalyticsConsent('denied')
+  assert.equal(analytics.trackAnalyticsEvent('paint_quote_sent'),false)
+})
+
+test('analytics: member pages and payment returns never emit a page view',async()=>{
+  for (const [pathname,search] of [['/library/',''],['/issues/issue-02/',''],['/account/signup/',''],['/account/login/',''],['/magazine/issue-02/','?checkout=return&order_id=private']]) {
+    const {analytics,calls,window} = await loadAnalytics()
+    window.location = { pathname, search }
+    assert.equal(analytics.initializeAnalytics(pathname),false)
+    assert.equal(analytics.trackAnalyticsEvent('issue02_checkout_start'),false)
+    assert.deepEqual(calls,[])
+  }
+})
+
+test('analytics: only a matching paid server response is reported once, never on the return URL', async () => {
+  const path = '/magazine/issue-02/'
+  const paid = { issue_id: 'issue-02', order_id: 'private-order', status: 'paid' }
+  for (const next of ['/library/', '/parts/f450gs/']) {
+    const start = await loadAnalytics()
+    start.window.location = { pathname: path }
+    start.analytics.initializeAnalytics(path)
+    start.analytics.recordIssueCheckout(paid.order_id)
+    assert.equal(start.calls.at(-1)[1], 'issue02_checkout_start')
+    const returned = await loadAnalytics()
+    returned.window.sessionStorage = start.window.sessionStorage
+    returned.window.location = { pathname: path, search: '?checkout=return&order_id=private-order' }
+    returned.analytics.initializeAnalytics(path)
+    returned.analytics.confirmIssueCheckout(paid)
+    returned.analytics.confirmIssueCheckout(paid)
+    assert.equal(returned.calls.length, 0)
+    assert.equal(returned.scripts.length, 0)
+    const visit = await loadAnalytics()
+    visit.window.sessionStorage = start.window.sessionStorage
+    visit.window.location = { pathname: next }
+    const publicPage = next === '/library/' ? null : next
+    visit.analytics.initializeAnalytics(publicPage)
+    visit.analytics.initializeAnalytics(publicPage)
+    assert.equal(visit.calls.filter(c => c[1] === 'issue02_purchase_confirmed').length, 1)
+    assert.equal(visit.calls.filter(c => c[1] === 'page_view').length, publicPage ? 1 : 0)
+    assert.doesNotMatch(JSON.stringify([start.calls, visit.calls]), /private-order|order_id|checkout=|library\//)
+    assert.equal(visit.analytics.trackAnalyticsEvent('issue02_purchase_confirmed'), false)
+  }
+})
+
+test('analytics: foreign, unpaid, already-owned or withdrawn checkouts cannot count as conversions', async () => {
+  for (const override of [{status:'processing'}, {status:'already_owned'}, {status:'refunded'},
+    {order_id:'other'}, {issue_id:'issue-01'}, {denied:true}, {blocked:true}]) {
+    const {analytics,window,calls} = await loadAnalytics()
+    window.location = {pathname:'/magazine/issue-02/'}
+    analytics.initializeAnalytics('/magazine/issue-02/')
+    if (override.blocked) Object.defineProperty(window, 'sessionStorage', {get(){ throw Error('blocked') }})
+    analytics.recordIssueCheckout('private-order')
+    if (override.denied) analytics.setAnalyticsConsent('denied')
+    analytics.confirmIssueCheckout({issue_id:'issue-02',order_id:'private-order',status:'paid',...override})
+    if (override.denied) analytics.setAnalyticsConsent('granted')
+    window.location = {pathname:'/library/'}
+    analytics.initializeAnalytics(null)
+    assert.equal(calls.some(c => c[1] === 'issue02_purchase_confirmed'), false)
+  }
+})
+
 test('analytics: throwing gtag and blocked script insertion stay optional', async () => {
   for (const options of [
     { gtag() { throw new Error('tracker failed') } },
     { appendThrows: true },
   ]) {
     const fixture = await loadAnalytics(options)
-    assert.equal(fixture.analytics.initializeAnalytics(), false)
+    assert.equal(fixture.analytics.initializeAnalytics('/'), false)
     assert.equal(fixture.analytics.trackAnalyticsEvent('signup_submit'), false)
   }
 })
 
 test('analytics: exception while sending an event cannot escape after initialization', async () => {
   const fixture = await loadAnalytics()
-  assert.equal(fixture.analytics.initializeAnalytics(), true)
+  assert.equal(fixture.analytics.initializeAnalytics('/'), true)
   fixture.window.gtag = () => { throw new Error('event failed') }
   assert.equal(fixture.analytics.trackAnalyticsEvent('signup_verify_success'), false)
 })

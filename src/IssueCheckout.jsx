@@ -1,3 +1,4 @@
+import { recordIssueCheckout, confirmIssueCheckout } from './lib/analytics'
 import { useEffect, useState } from 'react'
 import { supabase } from './lib/supabaseClient'
 import { callIssueCheckout, checkoutDestination, checkoutMessages } from './lib/issue-checkout'
@@ -6,7 +7,7 @@ import './issue-checkout.css'
 
 export const issuePaymentsEnabled = import.meta.env.VITE_ISSUE_PAYMENTS_ENABLED === 'true'
 
-export default function IssueCheckout({ saleOpen = false } = {}) {
+export default function IssueCheckout({ saleOpen = false, saleStatus } = {}) {
   const [confirmed, setConfirmed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState(null)
@@ -16,6 +17,10 @@ export default function IssueCheckout({ saleOpen = false } = {}) {
   const activeOrderId = result?.order_id ?? orderId
   const returned = query.get('checkout') === 'return'
   const cancelled = query.get('checkout') === 'cancel'
+
+  useEffect(() => {
+    if (result?.status === 'paid') confirmIssueCheckout(result)
+  }, [result])
 
   const refresh = async () => {
     setBusy(true); setError('')
@@ -46,6 +51,7 @@ export default function IssueCheckout({ saleOpen = false } = {}) {
       if (data.status === 'open') {
         const destination = checkoutDestination(data.url)
         if (!destination || data.amount_jpy !== 1480) throw new Error('Invalid payment destination')
+        recordIssueCheckout(data.order_id)
         window.location.assign(destination)
       } else setResult(data)
     } catch (error) { setError(error.code ?? 'UNAVAILABLE') }
@@ -57,6 +63,7 @@ export default function IssueCheckout({ saleOpen = false } = {}) {
     <section className="issue-checkout" aria-label="電子版の購入">
       {import.meta.env.DEV && <p className="issue-checkout__test">決済接続テスト用の画面です。</p>}
       <p><strong>DUST LINE ISSUE 02 電子版</strong><br />1,480円（税込）／1号の単品購入・自動更新なし</p>
+      <div className="issue-checkout__state" data-nosnippet="" style={{ display: 'contents' }}>
       {owned ? (
         <p role="status">購入を確認しました。<a href="/library/">マイライブラリで読む</a></p>
       ) : (returned || result?.status === 'processing') ? (
@@ -75,6 +82,13 @@ export default function IssueCheckout({ saleOpen = false } = {}) {
               <button type="button" disabled={!confirmed || busy} onClick={purchase}>{busy ? '決済画面を準備中…' : '1,480円で購入手続きへ'}</button>
               <p>支払いはStripeの画面で行います。DUST LINE会員ログインとメール確認が必要です。</p>
             </>
+          ) : saleStatus === 'checking' ? (
+            <p role="status" data-nosnippet="">販売状況を確認しています…</p>
+          ) : saleStatus === 'unavailable' ? (
+            <div data-nosnippet="">
+              <p role="status">販売状況を確認できませんでした。時間をおいて再度お試しください。</p>
+              <a href="/library/">購入済みの方はマイライブラリへ</a>
+            </div>
           ) : (
             <>
               <button type="button" disabled>現在は購入できません</button>
@@ -86,6 +100,7 @@ export default function IssueCheckout({ saleOpen = false } = {}) {
       )}
       {error && <p className="issue-checkout__error" role="alert">{checkoutMessages[error] ?? checkoutMessages.UNAVAILABLE}</p>}
       {(error === 'AUTH_REQUIRED' || error === 'EMAIL_UNCONFIRMED') && <a href={authPath(error === 'AUTH_REQUIRED' ? '/account/login/' : '/account/verify/','/magazine/issue-02/')}>ログイン・メール確認へ</a>}
+      </div>
       <nav aria-label="購入条件"><a href="/refund-policy/">返金・キャンセル</a><a href="/digital-delivery/">提供条件</a><a href="/commercial-disclosure/">販売者情報</a></nav>
     </section>
   )

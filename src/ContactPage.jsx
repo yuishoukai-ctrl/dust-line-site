@@ -1,3 +1,4 @@
+import { trackAnalyticsEvent } from './lib/analytics'
 import { useRef, useState } from 'react'
 import { underGuardLaunch } from './djebel-under-guard'
 import { contactEndpoint, contactLimits, contactRecipient, contactTopics, isContactTopic } from './lib/contact'
@@ -7,6 +8,7 @@ import { membershipPath } from './lib/member-navigation'
 export default function ContactPage({ privacyPath }) {
   const params = new URLSearchParams(window.location.search)
   const requestedTopic = params.get('topic')
+  const printInquiry = requestedTopic === 'magazine' && params.get('service') === 'print'
   const stockistInquiry = requestedTopic === 'magazine' && params.get('service') === 'stockist'
   const [topic, setTopic] = useState(isContactTopic(requestedTopic) ? requestedTopic : '')
   const underGuardInquiry = requestedTopic === 'parts' && params.get('product') === underGuardLaunch.slug
@@ -35,6 +37,10 @@ export default function ContactPage({ privacyPath }) {
       const result = await response.json()
       if (response.ok && result.ok === true) {
         setStatus('sent')
+        if (topic === 'parts' && paintInquiry) trackAnalyticsEvent('paint_quote_sent')
+        if (topic === 'magazine' && stockistInquiry) trackAnalyticsEvent('stockist_inquiry_sent')
+        if (topic === 'advertising') trackAnalyticsEvent('ad_inquiry_sent')
+        if (topic === 'magazine' && printInquiry) trackAnalyticsEvent('print_inquiry_sent')
       } else {
         setStatus('idle')
         setError(response.status === 429
@@ -58,6 +64,8 @@ export default function ContactPage({ privacyPath }) {
           <h1>お問い合わせ</h1>
           <p>{topic === 'membership'
             ? (status === 'sent' ? '会員登録の解約・メール配信停止のご相談' : 'ログインできない方は、登録メールアドレスとご希望の手続きをお知らせください。パスワードや認証コードは不要です。')
+            : printInquiry && topic === 'magazine'
+            ? 'DUST LINEの紙版について、ご希望の号と冊数をお知らせください。編集部から在庫と入手方法をご案内します。'
             : stockistInquiry && topic === 'magazine'
             ? '第3号の紙版取扱いと、取扱店向けの製品・塗装の業販についてご相談いただけます。希望冊数は未定でも構いません。'
             : underGuardInquiry
@@ -81,7 +89,7 @@ export default function ContactPage({ privacyPath }) {
               <span>お問い合わせの種類</span>
               <select name="topic" required value={topic} onChange={event => setTopic(event.target.value)}>
                 <option value="" disabled>選択してください</option>
-                {Object.entries(contactTopics).map(([value, label]) => <option key={value} value={value}>{stockistInquiry && value === 'magazine' ? '紙版の取扱い' : label}</option>)}
+                {Object.entries(contactTopics).map(([value, label]) => <option key={value} value={value}>{printInquiry && value === 'magazine' ? '紙版の購入相談' : stockistInquiry && value === 'magazine' ? '紙版の取扱い' : label}</option>)}
               </select>
             </label>
             <label>
@@ -98,7 +106,9 @@ export default function ContactPage({ privacyPath }) {
                 name="message"
                 rows={7}
                 maxLength={contactLimits.message}
-                defaultValue={stockistInquiry
+                defaultValue={printInquiry
+                  ? 'DUST LINE 紙版の購入について\n希望号　\n希望冊数　\nご質問　'
+                  : stockistInquiry
                   ? 'DUST LINE 第3号　紙版取扱いの相談\n店舗名　\n所在地（市区町村まで）　\n業種　\n希望冊数（未定可）　\nGUARD FACTORY製品の仕入れ（任意・車種と製品名）　\n塗装の業販（任意・部品名と希望の仕上げ）　\nご質問・ご希望　'
                   : underGuardInquiry
                   ? 'ジェベル250用アンダーガードの予約相談\n車両の型式：\n希望数量：'

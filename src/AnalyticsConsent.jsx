@@ -1,3 +1,4 @@
+import { publicTranslationPath } from './lib/english-translation'
 import { useEffect, useState } from 'react'
 import {
   analyticsConsentEvent,
@@ -13,7 +14,10 @@ export default function AnalyticsConsent() {
 
   useEffect(() => {
     if (!analyticsIsConfigured) return undefined
-    initializeAnalytics()
+    // Each canonical route is a full document navigation. The contact form is
+    // intentionally excluded from the translation service, but is a public page.
+    const path = window.location.pathname === '/contact/' ? '/contact/' : publicTranslationPath(window.location)
+    initializeAnalytics(path)
     const handleConsentChange = (event) => setConsent(event.detail)
     window.addEventListener(analyticsConsentEvent, handleConsentChange)
     return () => window.removeEventListener(analyticsConsentEvent, handleConsentChange)
@@ -25,7 +29,7 @@ export default function AnalyticsConsent() {
     <aside className="analytics-consent" aria-label="アクセス解析の設定">
       <div>
         <p className="analytics-consent__label">PRIVACY / ANALYTICS</p>
-        <p>サイト改善のため、Google Analyticsで個人を直接識別しない利用状況を計測してもよいですか。メールアドレスや入力内容は送信しません。</p>
+        <p>サイト改善のため、Google Analyticsでページ閲覧や電子版の購入手続きの開始と完了、お問い合わせの送信完了、Amazonへの移動を計測してもよいですか。メールアドレスや入力内容は送信しません。</p>
         <a href="/privacy/">詳しい取り扱いを見る</a>
       </div>
       <div className="analytics-consent__actions">

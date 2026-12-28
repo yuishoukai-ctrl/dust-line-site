@@ -215,6 +215,10 @@ export default function OffroadMagazinePage({
         </div>
       </section>
       <aside className="magazine-stockist">
+        <strong>第2号を紙で読みたい方へ。</strong>
+        <a href="/magazine/print/">紙版の価格・入手方法 <Arrow /></a>
+      </aside>
+      <aside className="magazine-stockist">
         <strong>第3号の紙版を店頭で販売してくださるお店を募集しています。</strong>
         <a href={stockistPath}>取扱店募集の詳細を見る <Arrow /></a>
       </aside>

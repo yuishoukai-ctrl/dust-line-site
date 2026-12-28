@@ -31,7 +31,8 @@ export async function isIssue02OnSale(client) {
   if (client.usesMemberCookie === true) return client.onSale()
   const { data, error } = await client.from('issues').select('id,status,price_jpy,currency')
     .eq('id', 'issue-02').maybeSingle()
-  return !error && data?.id === 'issue-02' && data.status === 'published'
+  if (error) throw new Error('Catalogue unavailable')
+  return data?.id === 'issue-02' && data.status === 'published'
     && data.price_jpy === 1480 && data.currency === 'JPY'
 }
 
