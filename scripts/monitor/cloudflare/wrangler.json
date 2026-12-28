@@ -1,0 +1,18 @@
+{
+  "name": "dustline-health-monitor",
+  "main": "./worker.mjs",
+  "compatibility_date": "2026-10-07",
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "observability": { "enabled": true },
+  "durable_objects": {
+    "bindings": [{ "name": "STATE", "class_name": "AlertState" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AlertState"] }],
+  "send_email": [{
+    "name": "ALERTS",
+    "destination_address": "dustlineadv@gmail.com",
+    "allowed_sender_addresses": ["contact-form@contact-mail.dustline.jp"]
+  }]
+}
