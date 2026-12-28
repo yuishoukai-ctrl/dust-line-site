@@ -1,11 +1,11 @@
 const origin = 'https://dustline.jp'
 const loginAddress = 'dustline-cf-monitor@example.invalid'
-const expect = (ok, detail) => { if (!ok) throw new CheckError(detail) }
+export const expect = (ok, detail) => { if (!ok) throw new CheckError(detail) }
 class CheckError extends Error {}
 
-// Only these public pages, the referenced application bundle and the two API
-// calls below can be requested. Do not follow redirects or retain cookies.
-export async function probe(request = fetch, sleep = ms => new Promise(resolve => setTimeout(resolve, ms))) {
+// Only fixed public routes, the referenced bundle and explicit checks from the
+// scheduled handler. Do not follow redirects or retain cookies.
+export async function probe(request = fetch, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), extra = []) {
   async function read(path, type, post = false) {
     const headers = { Accept: type, 'User-Agent': 'DUSTLINE-HealthCheck/1.0 (Cloudflare)' }
     if (post) {
@@ -52,7 +52,9 @@ export async function probe(request = fetch, sleep = ms => new Promise(resolve =
     ['第2号の販売', async () => {
       const issue = await read('/api/catalog/issue-02', 'application/json')
       expect(issue?.id === 'issue-02' && issue.on_sale === true, '販売可能な状態ではありません')
+      expect(issue.price_jpy === 1480 && issue.currency === 'JPY', '販売価格または通貨が一致しません')
     }],
+    ...extra,
   ]
 
   const attempt = async entries => Promise.all(entries.map(async ([name, check]) => {

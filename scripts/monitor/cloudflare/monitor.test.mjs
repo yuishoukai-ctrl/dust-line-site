@@ -24,7 +24,7 @@ function fixture(override) {
     const changed = override?.(path, requests.filter(x=>x===path).length)
     if (changed) return changed
     if (path === api) return Response.json({ok:true},{status:202})
-    if (path === catalog) return Response.json({id:'issue-02',on_sale:true})
+    if (path === catalog) return Response.json({id:'issue-02',on_sale:true,price_jpy:1480,currency:'JPY'})
     if (path === script) return new Response('members/request fetch(`/api/`+e,{referrerPolicy:`origin`})', {headers:{'content-type':'text/javascript'}})
     const title = { '/account/login/':'ログイン', '/issues/issue-01/':'創刊号', '/magazine/issue-02/':'第2号' }[path]
     assert.ok(title)
