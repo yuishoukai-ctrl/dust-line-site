@@ -13,8 +13,8 @@ test('stockist page and search description keep wholesale pricing inquiry-only',
   const description = seo.match(/path: '\/stockists\/',[^}]*?description: '([^']+)'/)?.[1]
   assert.ok(description)
   for (const text of [page, description]) {
-    const copy = text.normalize('NFKC').replace(/<[^>]+>|\s+/g, '')
-    assert.match(copy, /業販価格は?要問い合わせ/)
+    const copy = text.normalize('NFKC').replace(/\s+/gu, '')
+    assert.match(copy, /業販価格は?(?:<strong>)?要問い合わせ/)
     assert.doesNotMatch(copy.replaceAll('店頭価格1,980円', ''), /[\d,]+円|[\d.]+掛|[\d.]+%|仕入額|完売時の差額|掛率|tradePrice/)
   }
 })
