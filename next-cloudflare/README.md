@@ -1,10 +1,16 @@
 # 公式サイトの更新
 
-本番の会員ログイン、電子版の閲覧、購入記録と部品の仮予約は Cloudflare Workers・D1・非公開R2を使います。ログインリンクは申請したブラウザで開きます。決済は引き続きStripeです。
+本番の会員ログイン、電子版の閲覧、購入記録と部品の仮予約は Cloudflare Workers・D1・非公開R2を使います。決済は引き続きStripeです。
+
+ログインと無料会員登録では、申請した画面にメールの6桁コードを入力するか、同じブラウザでメールのリンクを開きます。どちらも10分間有効で、片方を使うと両方が失効します。コードを5回間違えた場合はリンクを使うか、前回の申請から60秒後に再送します。再送後は最新のメールを使ってください。
+
+登録前・登録未完了の方にはログインメールが届きません。無料会員登録から手続きしてください。登録済みの方には登録メールを再送しません。購入履歴を引き継ぐには、プラス記号以降も含めて登録時と同じアドレスでログインしてください。
 
 ## 確認手順
 
 リポジトリのルートで Node.js 22 と `npm ci` を使用します。通常のテストは `npm test`、会員認証のテストは `node --test next-cloudflare/members/members.test.mjs` です。どちらも読者への送信や実決済を行いません。
+
+スマートフォン相当の表示と認証後の遷移は、`scripts/monitor` の依存パッケージとWebKitを用意し、ルートから `node next-cloudflare/cutover/build.mjs`、`node scripts/monitor/member-code-browser.mjs` の順に実行して確認します。メール・会員API・PDFはローカルのテストデータを使います。
 
 本番と同じ公開用のTurnstileサイトキーを `VITE_PARTS_RESERVATION_TURNSTILE_SITE_KEY` に設定し、必要に応じて `VITE_GA4_MEASUREMENT_ID` を指定します。`DUSTLINE_TEST_OUTPUT` は `qa/release-13` に指定します。以下の手順はローカルで完結します。
 

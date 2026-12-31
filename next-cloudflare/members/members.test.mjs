@@ -1,5 +1,6 @@
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare'
 import { getMember, handleMembers, seedMemberForTest } from './index.mjs'
@@ -38,26 +39,37 @@ function req(action, data = {}, cookie = '', custom = {}) {
 const api = (...args) => handleMembers(req(...args), env)
 const cookieOf = response => response.headers.getSetCookie()[0].split(';')[0]
 
+function emailCode(mail) {
+  assert.ok(mail.text.includes(mail.url))
+  const codes = mail.text.replace(mail.url, '').match(/\b[0-9]{6}\b/g)
+  assert.equal(codes?.length, 1)
+  return codes[0]
+}
+
 async function link(email, intent = 'login') {
   const count = outbox.length
   const r = await api('request', { email, intent, consent: intent === 'signup' })
   assert.equal(r.status, 202)
+  assert.deepEqual(await r.json(), { ok: true })
   assert.equal(outbox.length, count + 1)
   const mail = outbox.at(-1)
   assert.equal(mail.to, email.trim().toLowerCase())
   assert.match(mail.url, /^https:\/\/dustline\.test\/account\/callback\/#token=[a-f0-9]{64}$/)
-  return { token: mail.url.split('=')[1], browser: cookieOf(r) }
+  return { token: mail.url.split('=')[1], browser: cookieOf(r), proof: { email: mail.to, intent, code: emailCode(mail) } }
 }
 
 test('既存会員のID維持、ブラウザー照合、同時使用防止、本人取得、ログアウト', async () => {
-  const { token, browser } = await link(confirmed.email.toUpperCase())
+  const { token, browser, proof } = await link(confirmed.email.toUpperCase())
   assert.equal((await api('verify', { token })).status, 401)
   assert.equal((await api('verify', { token }, '__Host-dl-challenge=' + '2'.repeat(64))).status, 401)
   const challenge = await env.DB.prepare('SELECT * FROM member_challenges WHERE member_id=?').bind(confirmed.id).first()
   assert.ok(!JSON.stringify(challenge).includes(token))
   assert.ok(!JSON.stringify(challenge).includes(browser.split('=')[1]))
-  const requests = await Promise.all([api('verify', { token }, browser), api('verify', { token }, browser)])
-  assert.deepEqual(requests.map(r => r.status).sort(), [200, 401])
+  assert.match(JSON.parse(challenge.browser_hash).code, /^[a-f0-9]{64}$/)
+  assert.ok(!JSON.stringify(challenge).includes('"' + proof.code + '"'))
+  assert.equal(challenge.expires_at - challenge.created_at, 600)
+  const requests = await Promise.all([{ token }, { token }, proof].map(body => api('verify', body, browser)))
+  assert.deepEqual(requests.map(r => r.status).sort(), [200, 401, 401])
   const res = requests.find(r => r.ok)
   assert.deepEqual((await res.json()).member, confirmed)
   assert.match(res.headers.get('Cache-Control'), /no-store/)
@@ -67,9 +79,72 @@ test('既存会員のID維持、ブラウザー照合、同時使用防止、本
   const saved = await env.DB.prepare('SELECT * FROM member_sessions WHERE member_id=?').bind(confirmed.id).first()
   assert.ok(!JSON.stringify(saved).includes(cookie.split('=')[1]))
   assert.equal((await api('verify', { token }, browser)).status, 401)
+  assert.equal((await api('verify', proof, browser)).status, 401)
   assert.deepEqual(await (await api('me', {}, cookie)).json(), { member: confirmed })
   assert.equal((await api('logout', {}, cookie)).status, 200)
   assert.deepEqual(await (await api('me', {}, cookie)).json(), { member: null })
+})
+
+test('移行前に発行済みの認証は旧形式のハッシュでもリンクのみ有効', async () => {
+  const { proof, token, browser } = await link(confirmed.email)
+  const digest = createHash('sha256').update(browser.split('=')[1]).digest('hex')
+  await env.DB.prepare('UPDATE member_challenges SET browser_hash=? WHERE member_id=?').bind(digest, confirmed.id).run()
+  assert.equal((await api('verify', proof, browser)).status, 401)
+  assert.equal((await api('verify', { token }, browser)).status, 200)
+})
+
+const wrongCode = proof => ({ ...proof, code: proof.code === '000000' ? '000001' : '000000' })
+
+test('6桁コードは申請元・アドレス・目的に限定し、4回誤入力後も正解すればログインできる', async () => {
+  const { proof, token, browser } = await link(confirmed.email)
+  const other = '__Host-dl-challenge=' + '3'.repeat(64)
+  for (const cookie of ['', other]) assert.equal((await api('verify', proof, cookie)).status, 401)
+  for (const patch of [
+    { email: frozen.email }, { email: 'missing@example.test' }, { intent: 'signup' },
+    { code: Number(proof.code) }, { code: proof.code.slice(1) }, { code: proof.code + '0' },
+    { code: '12345x' }, { token },
+  ]) assert.equal((await api('verify', { ...proof, ...patch }, browser)).status, 401)
+  for (let i = 0; i < 4; i++) assert.equal((await api('verify', wrongCode(proof), browser)).status, 401)
+  const result = await api('verify', proof, browser)
+  assert.equal(result.status, 200)
+  assert.deepEqual(await getMember(req('me', {}, cookieOf(result)), env), confirmed)
+  assert.equal((await api('verify', { token }, browser)).status, 401)
+})
+
+test('同時に5回誤入力したらコードのみ無効化し、メールリンクは使える', async () => {
+  const { proof, token, browser } = await link(confirmed.email)
+  const failures = await Promise.all(Array.from({ length: 5 }, () => api('verify', wrongCode(proof), browser)))
+  for (const r of failures) assert.equal(r.status, 401)
+  assert.equal((await api('verify', proof, browser)).status, 401)
+  assert.equal((await api('verify', { token }, browser)).status, 200)
+})
+
+test('無料登録では同意した申請のコードでメールを確認し、リンクも同時に失効する', async () => {
+  const email = 'code-signup@example.test'
+  assert.equal((await api('request', { email, intent: 'signup' })).status, 400)
+  const { proof, token, browser } = await link(email, 'signup')
+  assert.equal((await api('verify', { ...proof, intent: 'login' }, browser)).status, 401)
+  const result = await api('verify', proof, browser)
+  assert.equal(result.status, 200)
+  const member = await getMember(req('me', {}, cookieOf(result)), env)
+  assert.equal(member.email, email)
+  assert.ok(member.email_confirmed_at)
+  const row = await env.DB.prepare('SELECT signup_consented_at FROM member_accounts WHERE email=?').bind(email).first()
+  assert.ok(row.signup_consented_at)
+  assert.equal((await api('verify', { token }, browser)).status, 401)
+})
+
+test('60秒以内の再申請で送信を重複させず、再発行後は以前のコードとリンクを使えない', async () => {
+  const old = await link(confirmed.email)
+  const size = outbox.length
+  const repeat = await api('request', { email: confirmed.email, intent: 'login' }, old.browser)
+  assert.equal(repeat.status, 202)
+  assert.equal(outbox.length, size)
+  await env.DB.prepare('UPDATE member_challenges SET created_at=unixepoch()-60 WHERE member_id=?').bind(confirmed.id).run()
+  const fresh = await link(confirmed.email)
+  assert.equal((await api('verify', old.proof, old.browser)).status, 401)
+  assert.equal((await api('verify', { token: old.token }, old.browser)).status, 401)
+  assert.equal((await api('verify', fresh.proof, fresh.browser)).status, 200)
 })
 
 test('登録済み、未確認、停止済み、未登録の各状態で申請結果から有無を判別できない', async () => {
@@ -118,9 +193,10 @@ test('期限切れのリンクとセッション、申請後・ログイン後�
   ].entries()) {
     const row = { ...confirmed, id: 'stale-' + i, email: 'stale' + i + '@example.test' }
     await seedMemberForTest(env, row)
-    const { token, browser } = await link(row.email)
+    const { token, browser, proof } = await link(row.email)
     if (i < 3) {
       await env.DB.prepare(change).bind(row.id).run()
+      if (i === 0) assert.equal((await api('verify', proof, browser)).status, 401)
       assert.equal((await api('verify', { token }, browser)).status, 401)
     } else {
       const response = await api('verify', { token }, browser)
@@ -157,13 +233,16 @@ test('異なるOrigin、本番ホスト、無効な設定、対象外アドレ�
   assert.equal(outbox.length, count)
 })
 
-test('メール処理が失敗した場合はリンクを無効化し、詳細をレスポンスに含めない', async () => {
-  let token
-  const MAILER = { async send(mail) { token = mail.url.split('=')[1]; throw Error('simulated') } }
+test('メール処理が失敗した場合はリンクとコードを無効化し、詳細をレスポンスに含めない', async () => {
+  let message
+  const MAILER = { async send(mail) { message = mail; throw Error('simulated') } }
   const response = await handleMembers(req('request', { email: confirmed.email }), { ...env, MAILER })
   assert.equal(response.status, 202)
   assert.deepEqual(await response.json(), { ok: true })
+  const token = message.url.split('=')[1]
   assert.match(token, /^[a-f0-9]{64}$/)
+  const proof = { email: confirmed.email, intent: 'login', code: emailCode(message) }
+  assert.equal((await api('verify', proof, cookieOf(response))).status, 401)
   assert.equal((await api('verify', { token }, cookieOf(response))).status, 401)
 })
 
@@ -177,5 +256,6 @@ test('同一ブラウザーの再ログインで前のセッションを破棄�
   const pending = await link(confirmed.email)
   assert.equal((await api('logout', {}, pending.browser + '; ' + current)).status, 200)
   assert.equal(await getMember(req('me', {}, current), env), null)
+  assert.equal((await api('verify', pending.proof, pending.browser)).status, 401)
   assert.equal((await api('verify', { token: pending.token }, pending.browser)).status, 401)
 })

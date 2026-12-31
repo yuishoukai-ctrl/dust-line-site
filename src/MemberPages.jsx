@@ -112,7 +112,7 @@ function AuthRequired({ returnPath, issue }) {
     <section className="member-panel member-panel--gate" aria-labelledby="member-gate-title">
       <p className="member-kicker">MEMBERS ONLY</p>
       <h2 id="member-gate-title">{issue ? `${issue.issueNumber}を読む` : 'マイライブラリ'}</h2>
-      <p>{supabase?.AccessPage ? '登録したメールアドレスに届くリンクでログインすると、誌面を開けます。' : 'ログインして誌面を開きます。初めての方は会員登録後、確認メールに記載された6桁コードを入力してください。'}</p>
+      <p>{supabase?.AccessPage ? '初めての方は無料会員登録へ。登録済みの方は、メールに届く6桁の認証コードかリンクでログインすると、誌面を開けます。' : 'ログインして誌面を開きます。初めての方は会員登録後、確認メールに記載された6桁コードを入力してください。'}</p>
       {issue && <p>{getIssueDescription(issue)} {issue.accessLabel}。</p>}
       <div className="member-actions">
         <a className="member-button member-button--accent" href={authPath('/account/signup/', returnPath)} onClick={() => trackAnalyticsEvent('signup_cta_click')}>無料会員登録 <Arrow /></a>
