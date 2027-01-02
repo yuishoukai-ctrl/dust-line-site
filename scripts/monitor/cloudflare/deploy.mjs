@@ -19,7 +19,7 @@ export function verifiedConfig(base, account, version) {
   const db = find('DB','d1')?.id
   const bucket = find('MAGAZINES','r2_bucket')?.bucket_name
   assert(base.name === 'dustline-health-monitor' && base.main === './worker.mjs' &&
-    base.workers_dev === false && base.preview_urls === false && !base.routes && !base.route &&
+    base.workers_dev === false && base.preview_urls === false && !base.routes && !base.route && !base.env &&
     base.send_email?.length === 1 && base.send_email[0].destination_address === 'dustlineadv@gmail.com', 'WRONG_MONITOR')
   assert(digest(account) === '3de071b70d27f5645356fb5db9ede9451344fd3417088ab3fddca5c6ceee2892' &&
     digest([account,db,value('ISSUE_02_PRICE')].join('|')) === 'b373a77d4b2923ea88031ccbe061296df745b954a8816c6a5f1761818e203c67' &&
@@ -30,6 +30,7 @@ export function verifiedConfig(base, account, version) {
     assert(value('R2_'+key+'_KEY') === edition.key && value(key+'_ETAG') === edition.etag, 'UNKNOWN_EDITION')
   }
   return {...base, main:join(here,'worker.mjs'), account_id:account,
+    vars:{PUBLICATION_ACCOUNT:account}, secrets:{required:['PUBLICATION_READ_TOKEN']},
     d1_databases:[{binding:'DB',database_id:db,database_name:'dustline-members-live'}],
     r2_buckets:[{binding:'MAGAZINES',bucket_name:bucket}]}
 }
@@ -48,6 +49,14 @@ function deploy() {
   assert(version.id === id,'UNEXPECTED_SITE_VERSION')
   const base = JSON.parse(readFileSync(join(here,'wrangler.json'),'utf8'))
   const config = verifiedConfig(base,account,version)
+  if (process.argv[2] === '--deploy') {
+    // Wrangler lists names only. The monitoring credential never enters the build.
+    const secrets = JSON.parse(execFileSync(process.execPath,
+      [cli,'secret','list','--name',config.name,'--format','json'],
+      {cwd:here,encoding:'utf8',stdio:['ignore','pipe','pipe'],windowsHide:true,timeout:45000}))
+    assert(secrets.some(s => s.name === 'PUBLICATION_READ_TOKEN' && s.type === 'secret_text'),
+      'MONITOR_READ_SECRET_REQUIRED')
+  }
   const dir = mkdtempSync(join(tmpdir(),'dustline-health-'))
   const file = join(dir,'wrangler.json')
   try {

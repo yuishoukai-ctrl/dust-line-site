@@ -23,6 +23,9 @@ const given={base,report,worker,backend:'cloudflare-d1',ref:'refs/heads/main',ac
   deployment:{versions:[{version_id:v,percentage:100}]},version:{id:v,resources:{bindings}}}
 const simulated=verifyExisting(given)
 assert.equal(simulated.name,p.worker)
+assert.equal(simulated.workers_dev,false)
+assert.equal(simulated.preview_urls,false)
+assert.ok(!simulated.routes&&!simulated.route&&!simulated.env)
 assert.equal(simulated.d1_databases[0].database_id,p.db)
 const denied=[]
 for(const [label,change] of Object.entries({

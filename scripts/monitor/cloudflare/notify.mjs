@@ -1,4 +1,5 @@
 const remindAfter = 6 * 60 * 60 * 1000
+const coverage = 'reader-payments-publication-1'
 const recipient = 'dustlineadv@gmail.com'
 const labels = { ready: '監視開始テスト', alarm: '障害検知', reminder: '障害継続', recovered: '復旧' }
 
@@ -12,11 +13,11 @@ export async function report(storage, mail, result) {
     else if (result.time - last.sent >= remindAfter) kind = 'reminder'
   } else if (!last) kind = 'ready'
   else if (last.incident) kind = 'recovered'
-  else if (last.coverage !== 'reader-payments-1') kind = 'ready'
+  else if (last.coverage !== coverage) kind = 'ready'
 
   if (kind) {
     const time = new Date(result.time + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' ')
-    const names = incident || last?.incident || '会員ログイン・PDF閲覧・決済'
+    const names = incident || last?.incident || '会員ログイン・PDF閲覧・決済・Worker公開設定'
     await mail.send({
       from: { email: 'contact-form@contact-mail.dustline.jp', name: 'DUST LINE サイト監視' },
       to: recipient,
@@ -28,6 +29,7 @@ export async function report(storage, mail, result) {
         ...result.errors.map(e => '・' + e.name + '　' + e.detail),
         '',
         '確認対象　会員ログイン、創刊号・第2号のPDF、閲覧API、購入手続き、Stripe稼働状況、決済反映、購入後の閲覧権限',
+        '公開設定　公式サイトと監視Workerの標準URL、バージョン別URL、プレビュー環境、独自ドメイン',
         ...(result.verifiedDay ? ['両号のPDFを全件読み込み、配信元の確定版との一致を確認しました。'] : []),
         'https://dustline.jp/issues/issue-01/',
         'https://dustline.jp/magazine/issue-02/',
@@ -37,6 +39,6 @@ export async function report(storage, mail, result) {
   }
   // Only commit after the mail service accepts the message. Retry on the next tick on failure.
   await storage.put('latest', { time: result.time, incident, sent: kind ? result.time : last.sent,
-    coverage: 'reader-payments-1', verifiedDay: result.verifiedDay ?? last?.verifiedDay ?? null })
+    coverage, verifiedDay: result.verifiedDay ?? last?.verifiedDay ?? null })
   return kind || 'quiet'
 }

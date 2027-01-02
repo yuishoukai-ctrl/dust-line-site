@@ -50,6 +50,7 @@ export async function verifyBooks(bucket,expected=editions){
 }
 export function config(base,pins,production=fixture){
   must(base.name===production.worker&&base.assets.binding==='ASSETS','SITE_MISMATCH')
+  must(base.workers_dev===false&&base.preview_urls===false&&!base.routes&&!base.route&&!base.env,'UNEXPECTED_PUBLIC_ROUTE')
   must(pins.length===2&&editions.every(([key,bytes,sha],i)=>pins[i].key===key&&
     pins[i].bytes===bytes&&pins[i].sha===sha&&/^[a-f0-9]{32}(?:-[0-9]{1,6})?$/.test(pins[i].etag)),'NO_VERIFIED_EDITIONS')
   return {name:base.name,account_id:production.account,compatibility_date:base.compatibility_date,
