@@ -46,7 +46,13 @@ Prefer an account-owned token scoped to **Specified Workers â†’ dust-line-site â
 3. Verify the Cloudflare URL on desktop and mobile. Check directory redirects, account forms, sales-OFF UI and unauthenticated reader protection. Existing-account login can be tested on that URL; signup/reset email callbacks need approved redirect URLs or testing on the final canonical domain.
 4. Record the actual assigned Cloudflare nameservers and the old zone/nameservers. Confirm the final DNS cutover scope before changing the registrar's nameservers.
 5. When the Cloudflare zone is active, connect the Worker to `dustline.jp` and handle `www.dustline.jp` consistently. Preserve the canonical URL and existing paths. Do not cache Supabase responses or signed PDFs publicly.
-6. After successful canonical-domain checks, set `SITE_HOSTING=cloudflare`. Verify an actual GitHub-to-Cloudflare release. Keep the previous Pages release and DNS backup available for rollback.
+6. After successful canonical-domain checks, set `SITE_HOSTING=cloudflare`. Verify an actual GitHub-to-Cloudflare release. Retain the source revision and DNS backup, not a second live copy.
+
+## Publication controls (2027-01)
+
+Keep both `workers_dev` and `preview_urls` explicitly false in the root config, generated release and monitor. Only the website has custom domains (`dustline.jp`, `www.dustline.jp`), managed in Cloudflare. Do not create branch Previews for production resources. Use the verified Cloudflare workflow for releases. A plain root deploy lacks the membership and payment bindings.
+
+Roll back the website using a known-good Cloudflare deployment first. The historical Pages workflow builds the legacy site. It no longer runs on push or when the hosting variable is absent. A separately approved fallback requires checking the application, authentication, DNS and TLS, re-enabling Pages and its workflow, explicitly setting `SITE_HOSTING=github-pages` and manually dispatching the workflow on main. Restore `SITE_HOSTING=cloudflare` and disable the fallback workflow after recovery. Never reuse the legacy build for current purchases without verifying the backend.
 
 ## Acceptance / rollback
 

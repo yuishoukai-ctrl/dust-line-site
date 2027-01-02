@@ -1,8 +1,6 @@
 name: Deploy to GitHub Pages
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    if: vars.SITE_HOSTING != 'cloudflare'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && vars.SITE_HOSTING == 'github-pages'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

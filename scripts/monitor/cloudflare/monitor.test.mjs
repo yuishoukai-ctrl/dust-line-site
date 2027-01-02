@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { probe } from './checks.mjs'
 import { report } from './notify.mjs'
+import { publicationChecks } from './publication.mjs'
 import { readFile } from 'node:fs/promises'
 
 const config = JSON.parse(await readFile(new URL('./wrangler.json', import.meta.url)))
@@ -30,8 +31,72 @@ function fixture(override) {
     assert.ok(title)
     return new Response('<title>DUST LINE '+title+'</title><div id="root"><script src="'+script+'"></script>',{headers:{'content-type':'text/html'}})
   }
-  return { requests, delays, run:()=>probe(fetch, async ms=>delays.push(ms)) }
+  return { requests, delays, run:extra=>probe(fetch, async ms=>delays.push(ms), extra) }
 }
+
+const configReader = { PUBLICATION_ACCOUNT:'a'.repeat(32), PUBLICATION_READ_TOKEN:'test-only-token' }
+const clean = { enabled:false, previews_enabled:false }
+const domains = ['dustline.jp', 'www.dustline.jp'].map(hostname => ({
+  hostname, service:'dust-line-site', environment:'production', enabled:true, previews_enabled:false,
+}))
+function controlPlane(override) {
+  const calls = []
+  const checks = publicationChecks(configReader, async (url, options) => {
+    const base = 'https://api.cloudflare.com/client/v4/accounts/' + configReader.PUBLICATION_ACCOUNT + '/workers/'
+    assert.ok(url.startsWith(base))
+    assert.equal(options.method, 'GET')
+    assert.equal(options.redirect, 'error')
+    assert.equal(options.headers.Authorization, 'Bearer test-only-token')
+    const path = url.slice(base.length)
+    calls.push(path)
+    const result = path === 'domains' ? domains : path.endsWith('/previews') ? [] : clean
+    return override?.(path, calls.filter(p => p === path).length) ?? Response.json({success:true, result})
+  })
+  return { calls, checks }
+}
+test('read the two Worker settings, branch previews and custom domains without contacting alternate URLs',async()=>{
+  const { calls, checks } = controlPlane()
+  assert.deepEqual(await fixture().run(checks), {checked:10,retried:0,errors:[]})
+  assert.deepEqual(calls.sort(), [
+    'domains','scripts/dust-line-site/subdomain','scripts/dustline-health-monitor/subdomain',
+    'workers/dust-line-site/previews','workers/dustline-health-monitor/previews',
+  ])
+})
+test('notify on exposure, retry only the affected setting, then notify on recovery',async()=>{
+  const f = fixture()
+  const { checks, calls } = controlPlane(path => path === 'scripts/dust-line-site/subdomain'
+    ? Response.json({success:true,result:{...clean,enabled:true}}) : undefined)
+  const { errors } = await f.run(checks)
+  assert.deepEqual(f.delays,[30000])
+  assert.equal(calls.length,6)
+  assert.equal(errors.length,1)
+  assert.match(errors[0].detail,/workers\.dev/)
+  const {send,mails} = mock()
+  assert.equal(await send(1,errors),'alarm')
+  assert.equal(await send(2,errors),'quiet')
+  assert.equal(await send(3,[]),'recovered')
+  assert.match(mails[0].subject,/公式サイトの標準URL/)
+  assert.doesNotMatch(JSON.stringify(mails),/test-only-token|api\.cloudflare/)
+})
+test('version URLs, previews, domain reassignment, incomplete responses and lost read access cannot pass',async()=>{
+  for (const [index, result] of [
+    [2, {...clean,previews_enabled:true}], [0, {enabled:false}], [1, [{name:'test'}]],
+    [3, {}], [4, domains.slice(1)], [4, [...domains,{service:'dustline-health-monitor'}]],
+    [4, domains.map(d=>({...d,previews_enabled:true}))], [4,domains.map(d=>({...d,environment:'other'}))],
+  ]) {
+    const {checks}=controlPlane(()=>Response.json({success:true,result}))
+    await assert.rejects(checks[index][1]())
+  }
+  const missing = publicationChecks({},()=>assert.fail('must not request without a secret'))
+  await assert.rejects(missing[0][1](), /認証情報/)
+  const { checks } = controlPlane(()=>new Response('private body',{status:403}))
+  const { errors } = await fixture().run(checks)
+  assert.equal(errors.length,5)
+  assert.match(errors[0].detail,/HTTP 403/)
+  assert.doesNotMatch(JSON.stringify(errors),/private body|test-only-token/)
+  const incomplete = controlPlane(()=>Response.json({success:true,result:[],result_info:{total_count:1}}))
+  await assert.rejects(incomplete.checks[1][1](),/全件/)
+})
 
 test('no public worker, fixed schedule and restricted email', () => {
   assert.equal(config.workers_dev,false)
